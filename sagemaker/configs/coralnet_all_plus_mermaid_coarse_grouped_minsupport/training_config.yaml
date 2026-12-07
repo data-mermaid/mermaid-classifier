@@ -3,8 +3,10 @@
 # level first. The generation commands are in README.md and the per-class
 # counts are in support_counts.csv.
 #
-# Datasets, taxonomy, MERMAID lookup, split and subsample settings match
-# ../coralnet_all_plus_mermaid_coarse_grouped/training_config.yaml. The holdout
+# Taxonomy, MERMAID lookup, split and subsample settings match
+# ../coralnet_all_plus_mermaid_coarse_grouped/training_config.yaml, and so do the
+# datasets except MERMAID: it pins mermaid@20261207-9b3e1d0, a pool-built republish
+# with the same images, points and labels as that config's 20261124-cfc389d. The holdout
 # groups (holdout_groups.csv) are a byte-identical copy of that config's file,
 # so results are comparable with a run of the grouped config. Earlier
 # min-support runs (daa1b079, 31c89e1b) used the retired data path and a
@@ -26,11 +28,11 @@ dataset:
         manifest_sha256: c557feffdeb3f89ec82270563b2942d0c4bbe7c976a3568cb92bb91dcfe9935e
       labels: coralnet
     - name: mermaid
-      version: 20261124-cfc389d
-      manifest_sha256: f7a1495475bcf0feeedfe91230e376233a41a00d22c57209eac8142865b049a8
+      version: 20261207-9b3e1d0
+      manifest_sha256: a426226ceaa5b689ee4203d3ce0babd22234b7060a3ff64f0a0d49be4671da7e
       features:
         family: efficientnet-v1
-        manifest_sha256: f3ca2077a54e4b811877425fd783a6fd14dbc7dd66671da886a9a5bbadc5ac97
+        manifest_sha256: e599d886323a1636722c6c0c6df6bcaddb2130645dd6e14c77a24eaf05bca56f
       labels: mermaid
   # Resolves the MERMAID dataset's growth-form names to ids.
   taxonomy:
@@ -38,7 +40,8 @@ dataset:
     manifest_sha256: fc12b99c119b0151e6fb02ea7bb9870f423bd220764d5f47b57d2305fc3f6b43
   # Private bucket. The lookup must never go to the public coral-reef-training bucket.
   # Generated 2026-10-19 from prod (read-only). Verified 2026-11-26 to cover all
-  # 18,002 images of mermaid@20261124-cfc389d (49 projects). Unmatched MERMAID
+  # 18,002 images of mermaid@20261124-cfc389d (49 projects), which are the same
+  # images as mermaid@20261207-9b3e1d0. Unmatched MERMAID
   # images fail the run (MERMAID_PROJECT_LOOKUP_PERCENT_UNMATCHED_ALLOWED defaults to 0).
   mermaid_project_lookup_uri: s3://dev-datamermaid-sm-sources/etl-outputs/mermaid/mermaid_image_projects_20261019.parquet
   # Byte-identical copy of the grouped config's selection. Do not regenerate it.

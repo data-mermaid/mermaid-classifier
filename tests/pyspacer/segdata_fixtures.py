@@ -35,7 +35,6 @@ from segdata_spec.manifest import (
     dump_manifest,
     manifest_sha256,
 )
-from segdata_spec.publish import table_bytes
 from segdata_spec.schema import (
     BENTHIC_ATTRIBUTES_SCHEMA,
     FEATURE_INDEX_SCHEMA,
@@ -46,6 +45,7 @@ from segdata_spec.schema import (
     POINTS_SCHEMA,
     conform,
 )
+from segdata_spec.stage import table_bytes
 
 BUCKET = DATASET_BUCKET
 VERSION = "20261124-cfc389d"

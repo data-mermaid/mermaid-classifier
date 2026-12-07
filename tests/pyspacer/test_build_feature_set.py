@@ -36,7 +36,6 @@ from segdata_spec.manifest import (
     dump_manifest,
     manifest_sha256,
 )
-from segdata_spec.publish import table_bytes
 from segdata_spec.schema import (
     IMAGES_SCHEMA,
     LABEL_COUNTS_SCHEMA,
@@ -44,6 +43,7 @@ from segdata_spec.schema import (
     POINTS_SCHEMA,
     conform,
 )
+from segdata_spec.stage import table_bytes
 from support.paths import add_scripts_to_path
 
 add_scripts_to_path()
