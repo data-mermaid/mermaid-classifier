@@ -318,8 +318,8 @@ def is_precondition_failed(exc: ClientError) -> bool:
     )
 
 
-# The family prefix and file names follow segdata-spec v0.2.0's key layout
-# (features/<store>/<family>/<image_id>[~<suffix>].featurevector), which has no public prefix helper.
+# The family prefix and file names follow segdata-spec's key layout
+# (features/<store>/<family>/<image_id>[~<suffix>].featurevector).
 def feature_family_prefix(image_store: ImageStore, bucket: str, family: str) -> str:
     """Return ``features/<store>/<family>/``, the prefix every family file is under.
 

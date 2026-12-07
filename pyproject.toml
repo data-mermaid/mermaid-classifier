@@ -55,7 +55,7 @@ training = [
     "pydantic-settings",
     "pyyaml",
     # Versioned dataset contract: pinned dataset tables and feature-family keys.
-    "segdata-spec @ git+https://github.com/data-mermaid/mermaid-segmentation@segdata-spec-v0.2.0#subdirectory=packages/segdata-spec",
+    "segdata-spec @ git+https://github.com/data-mermaid/mermaid-segmentation@segdata-spec-v0.4.0#subdirectory=packages/segdata-spec",
     # pyspacer uses scikit-learn, but we also use it directly for metrics.
     # Pinned in lockstep with PARITY_PROVEN_SKLEARN (see inference extra).
     "scikit-learn==1.5.2",
