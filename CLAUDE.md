@@ -8,6 +8,37 @@ is also in scope and already covers: the **`gh` CLI** GitHub policy (this repo i
 denied), `uv` as the package manager, BA+GF taxonomy basics, and the cross-project
 data flow. Don't re-derive those here.
 
+## Fail-fast policy (hard rule)
+
+This section overrides any other guidance in this repository that conflicts with it. Where other
+guidance is stricter, follow that guidance.
+
+Defensive code is not production quality here. In data and ML pipelines a silent fallback hides
+broken upstream data and poisons features, labels and metrics without anyone noticing. A crash is
+the cheap outcome; a quietly wrong dataset or model is the expensive one.
+
+- **Validate once, at the ingestion boundary.** Check schema, dtypes, required columns, and value
+  ranges where data enters the system: a file or table read, an API response, a request payload.
+  Use Pydantic, Pandera, or a short block of explicit checks that raise. Fail with a message that
+  names the bad field and value.
+- **Trust validated data downstream.** After the boundary, assume the data is clean. Do not
+  re-check columns, re-coerce dtypes, or guard against states the boundary already rules out.
+- **Let unexpected states crash.** No `try`/`except` around transforms, loads, or model calls just
+  to keep going. Never `except Exception: pass`, never log-and-continue, never return `None`, an
+  empty frame, or a default in place of a failure. Catch an exception only to add context and
+  re-raise, or to handle one specific, expected case.
+- **No silent fallbacks.** No `.get(key, default)`, `fillna`, `errors="coerce"`, `dropna`, or "if
+  column missing, use X" for data that should be there. A missing or malformed input is an error,
+  not a case to handle.
+- **No guards for impossible states.** Don't check for `None` where the type forbids it, or add
+  `else` branches for values that cannot occur. If an invariant matters, `assert` it or raise;
+  don't route around it.
+- **No retries, fallbacks, or degraded modes unless explicitly requested.** This includes retry
+  loops, backoff, alternate data sources, and "best effort" flags. Existing retry logic that was
+  requested stays; don't add more by analogy.
+
+If a fallback seems genuinely needed, stop and ask. Don't add it and mention it afterwards.
+
 ## Commands
 
 Python 3.12 (`.python-version`, `requires-python = ">=3.12"`). Use `uv`.
