@@ -7,7 +7,7 @@ Dataclass option containers and the Sites enum for the training pipeline.
 - DatasetOptions: options controlling which data goes into training.
 - TrainingOptions: options controlling the training process.
 - MLflowOptions: options for MLflow experiment tracking.
-- training_data_lineage, lineage_params, groups_lineage, mapping_lineage: the pins and
+- training_data_lineage, lineage_params, groups_lineage: the pins and
   content hashes a run records in model.json and as MLflow params.
 """
 
@@ -39,7 +39,6 @@ class Artifacts:
 
     ba_counts: pd.DataFrame
     bagf_counts: pd.DataFrame
-    coralnet_label_mapping: pd.DataFrame
     coralnet_project_stats: pd.DataFrame
     mermaid_project_stats: pd.DataFrame
     profiled_sections: list[dict[str, object]]
@@ -57,9 +56,9 @@ class PinnedDataset:
 
     pin -- the dataset version (name, version, manifest sha256).
     features -- the feature set read for that version.
-    labels -- how the points' label_id maps to MERMAID BA+GF: 'coralnet'
-      label IDs go through CoralNetMermaidMapping; 'mermaid' label IDs
-      carry their BA id and growth form name in labels.parquet.
+    labels -- where the points come from: 'coralnet' for a CoralNet scrape,
+      whose unmapped labels drop out; 'mermaid' for MERMAID, every label
+      mapped. Both read their MERMAID BA+GF ids from labels.parquet.
     groups_csv -- local path of a file naming one dataset group per line
       to train on; None trains on every group.
     """
@@ -77,12 +76,6 @@ class DatasetOptions:
 
     The pinned dataset versions whose points train the model, each with
     the feature set read for it (see PinnedDataset).
-
-    taxonomy
-
-    Pin of the mermaid-benthic taxonomy version that resolves the growth
-    form names of every `labels="mermaid"` dataset. Required when any
-    dataset has those labels.
 
     drop_growthforms
 
@@ -229,7 +222,6 @@ class DatasetOptions:
     """
 
     datasets: list[PinnedDataset] = dataclasses.field(default_factory=list)
-    taxonomy: Pin | None = None
     # Which EfficientNet produced the .featurevector files this run trains
     # on. A head is fitted to feature vectors, never to pixels, so this is
     # the run's statement of what its inputs mean. TrainingDataset requires
@@ -268,37 +260,21 @@ def groups_lineage(groups: frozenset[str] | None) -> dict[str, Any] | None:
     return {"sha256": digest, "n": len(groups)}
 
 
-def mapping_lineage(mapping: pd.DataFrame) -> dict[str, Any]:
-    """Identify a label mapping by the sha256 of its canonical CSV.
-
-    Columns are put in sorted order and rows sorted by every column, so neither
-    order changes the hash.
-    """
-    columns: list[str] = sorted(str(column) for column in mapping.columns)
-    canonical = mapping.reindex(columns=columns).sort_values(by=columns)
-    csv_bytes = canonical.to_csv(index=False, lineterminator="\n").encode()
-    return {"sha256": hashlib.sha256(csv_bytes).hexdigest(), "n": len(mapping)}
-
-
 def training_data_lineage(
     options: DatasetOptions,
     groups: Mapping[str, frozenset[str] | None],
-    coralnet_mapping: pd.DataFrame | None = None,
     *,
     lookup_sha256: str | None = None,
     holdout_sha256: str | None = None,
     holdout_n: int = 0,
 ) -> dict[str, Any]:
-    """The dataset, group-selection, feature-set and taxonomy pins a run trains on.
+    """The dataset, group-selection and feature-set pins a run trains on.
 
     `groups` maps each dataset name to its resolved group selection.
-    `coralnet_mapping` is the label mapping the run used; it is recorded only
-    when a dataset has `labels == "coralnet"`.
     `lookup_sha256` and `holdout_sha256` are the sha256 of the lookup and holdout
     CSV bytes the run read (`holdout_n` is the CSV's group count); each block is
     recorded only when its file was read.
     """
-    taxonomy = options.taxonomy
     lineage: dict[str, Any] = {
         "datasets": [
             {
@@ -314,18 +290,7 @@ def training_data_lineage(
             }
             for source in options.datasets
         ],
-        "taxonomy": None
-        if taxonomy is None
-        else {
-            "name": taxonomy.name,
-            "version": taxonomy.version,
-            "manifest_sha256": taxonomy.manifest_sha256,
-        },
     }
-    if coralnet_mapping is not None and any(
-        source.labels == "coralnet" for source in options.datasets
-    ):
-        lineage["coralnet_label_mapping"] = mapping_lineage(coralnet_mapping)
     lookup_uri = options.mermaid_project_lookup_uri
     if lookup_uri and lookup_sha256 is not None:
         lineage["mermaid_project_lookup"] = {"uri": lookup_uri, "sha256": lookup_sha256}
@@ -351,14 +316,6 @@ def lineage_params(lineage: dict[str, Any]) -> dict[str, str]:
         selection = entry["groups"]
         params[f"{prefix}/groups_sha256"] = "all" if selection is None else selection["sha256"]
         params[f"{prefix}/groups_n"] = "all" if selection is None else str(selection["n"])
-    taxonomy = lineage["taxonomy"]
-    if taxonomy is not None:
-        params[f"taxonomy/{taxonomy['name']}/version"] = taxonomy["version"]
-        params[f"taxonomy/{taxonomy['name']}/manifest_sha256"] = taxonomy["manifest_sha256"]
-    mapping = lineage.get("coralnet_label_mapping")
-    if mapping is not None:
-        params["coralnet_label_mapping/sha256"] = mapping["sha256"]
-        params["coralnet_label_mapping/n"] = str(mapping["n"])
     lookup = lineage.get("mermaid_project_lookup")
     if lookup is not None:
         params["mermaid_project_lookup/uri"] = lookup["uri"]

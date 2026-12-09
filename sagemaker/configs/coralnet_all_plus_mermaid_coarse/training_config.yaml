@@ -35,10 +35,6 @@ dataset:
         family: efficientnet-v1
         manifest_sha256: f3ca2077a54e4b811877425fd783a6fd14dbc7dd66671da886a9a5bbadc5ac97
       labels: mermaid
-  # Resolves the MERMAID dataset's growth-form names to ids.
-  taxonomy:
-    version: 20261124-e6abfad
-    manifest_sha256: fc12b99c119b0151e6fb02ea7bb9870f423bd220764d5f47b57d2305fc3f6b43
   # The EfficientNet that produced this run's feature vectors.
   feature_extractor_weights: s3://mermaid-config/classifier/v1/efficientnet_weights.pt
   drop_growthforms: false

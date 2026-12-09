@@ -198,6 +198,7 @@ def _publish(fake: FakeS3, images: dict[str, tuple[str, str]], points: list[tupl
                 "mermaid_benthic_attribute_id": [None],
                 "mermaid_benthic_attribute": [None],
                 "mermaid_growth_form": [None],
+                "mermaid_growth_form_id": [None],
                 "mapping_source": ["identity"],
             }
         ),

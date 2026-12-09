@@ -1267,7 +1267,6 @@ LOOKUP_SHA256 = hashlib.sha256(LOOKUP_BYTES).hexdigest()
 
 def _training_config_yaml(
     coralnet_version: str,
-    taxonomy_version: str,
     lookup_uri: str | None,
     mermaid_dataset: bool = True,
 ) -> str:
@@ -1296,10 +1295,7 @@ dataset:
         manifest_sha256: {"b" * 64}
       labels: coralnet
       groups_csv: groups.csv
-{mermaid_lines}  taxonomy:
-    version: {taxonomy_version}
-    manifest_sha256: {"e" * 64}
-  feature_extractor_weights: s3://weights-bucket/efficientnet_weights.pt
+{mermaid_lines}  feature_extractor_weights: s3://weights-bucket/efficientnet_weights.pt
 {lookup_line}  holdout_groups_csv: holdout_groups.csv
 training: {{}}
 mlflow: {{}}
@@ -1333,7 +1329,6 @@ class SupportCountsProvenanceTests(_GenerateConfigTestCase):
         self,
         name: str,
         coralnet_version: str = "20261124-0000001",
-        taxonomy_version: str = "20261124-0000003",
         lookup_uri: str | None = LOOKUP_URI,
         mermaid_dataset: bool = True,
     ) -> Path:
@@ -1342,9 +1337,7 @@ class SupportCountsProvenanceTests(_GenerateConfigTestCase):
         (config_dir / "groups.csv").write_text("s10\ns20\n")
         (config_dir / "holdout_groups.csv").write_text("site,group_id,fold\ncoralnet,10,test\n")
         path = config_dir / "training_config.yaml"
-        path.write_text(
-            _training_config_yaml(coralnet_version, taxonomy_version, lookup_uri, mermaid_dataset)
-        )
+        path.write_text(_training_config_yaml(coralnet_version, lookup_uri, mermaid_dataset))
         return path
 
     def _counted_dataset(self, options, lookup_sha256: str | None) -> SimpleNamespace:
@@ -1416,12 +1409,6 @@ class SupportCountsProvenanceTests(_GenerateConfigTestCase):
                 LOOKUP_SHA256,
                 None,
                 r"datasets\.coralnet-raw\.version",
-            ),
-            "taxonomy version": (
-                {"taxonomy_version": "20261125-0000008"},
-                LOOKUP_SHA256,
-                None,
-                r"taxonomy\.version",
             ),
             "lookup sha256": ({}, "0" * 64, None, r"mermaid_project_lookup\.sha256"),
             "groups selection": (

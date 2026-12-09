@@ -21,19 +21,6 @@ from pyspacer.segdata_fixtures import (
     publish_dataset,
 )
 
-# CoralNet label 100 maps to ba-1, 200 to ba-2.
-CORALNET_MAPPING = [
-    {
-        "provider_id": str(label_id),
-        "provider_label": f"label {label_id}",
-        "benthic_attribute_id": ba,
-        "benthic_attribute_name": ba,
-        "growth_form_id": None,
-        "growth_form_name": None,
-    }
-    for label_id, ba in ((100, "ba-1"), (200, "ba-2"))
-]
-
 
 class FilteredAnnotationsOnlyTest(unittest.TestCase):
     def setUp(self):
@@ -52,7 +39,8 @@ class FilteredAnnotationsOnlyTest(unittest.TestCase):
             "coralnet-raw",
             [Image("i1", "s1"), Image("i2", "s2")],
             [("i1", 1, 1, 100), ("i1", 2, 2, 200), ("i2", 1, 1, 200)],
-            [label_row(100), label_row(200)],
+            # CoralNet label 100 maps to ba-1, 200 to ba-2.
+            [label_row(100, "ba-1"), label_row(200, "ba-2")],
         )
         options = DatasetOptions(
             datasets=[
@@ -80,7 +68,6 @@ class FilteredAnnotationsOnlyTest(unittest.TestCase):
             dataset = load_training_dataset(
                 fake,
                 options,
-                CORALNET_MAPPING,
                 filtered_only=True,
                 feature_cache_dir=str(self.tmp / "cache"),
             )

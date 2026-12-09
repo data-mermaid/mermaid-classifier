@@ -17,9 +17,6 @@ dataset:
       family: efficientnet-v1
       manifest_sha256: f3ca2077a54e4b811877425fd783a6fd14dbc7dd66671da886a9a5bbadc5ac97
     labels: mermaid
-  taxonomy:
-    version: 20261124-e6abfad
-    manifest_sha256: fc12b99c119b0151e6fb02ea7bb9870f423bd220764d5f47b57d2305fc3f6b43
   mermaid_project_lookup_uri: s3://dev-datamermaid-sm-sources/etl-outputs/mermaid/mermaid_image_projects_20261019.parquet
   holdout_groups_csv: holdout_groups.csv
   holdout_fold: 4

@@ -39,9 +39,6 @@ dataset:
         manifest_sha256: "c557feffdeb3f89ec82270563b2942d0c4bbe7c976a3568cb92bb91dcfe9935e"
       labels: coralnet            # or: mermaid
       groups_csv: groups.csv      # optional; omit to train on every group
-  # taxonomy:                      # required when any dataset has `labels: mermaid`
-  #   version: 20261124-e6abfad
-  #   manifest_sha256: fc12b99c119b0151e6fb02ea7bb9870f423bd220764d5f47b57d2305fc3f6b43
   feature_extractor_weights: s3://mermaid-config/classifier/v1/efficientnet_weights.pt
   drop_growthforms: false
   label_rollup_spec_csv: rollups.csv
@@ -91,11 +88,8 @@ takes:
 |---|---|
 | `name`, `version`, `manifest_sha256` | The dataset version and the sha256 of its published manifest. Names are unique within a config. |
 | `features.family`, `features.manifest_sha256` | The feature set read for that version. |
-| `labels` | `coralnet`: label IDs go through `CoralNetMermaidMapping`; only for coralnet-scrape datasets. `mermaid`: labels carry a MERMAID BA id and a growth-form name, mapped to a growth-form id through the taxonomy. |
+| `labels` | `coralnet`: only for coralnet-scrape datasets; points whose label has no MERMAID BA id in `labels.parquet` drop out. `mermaid`: every label in `labels.parquet` must carry a MERMAID BA id. Both read the BA and growth-form ids from `labels.parquet`. |
 | `groups_csv` | Optional. A file of dataset groups, one per line, relative to the YAML. Omitted, every group of the version trains. A group absent from the version stops the run. |
-
-`dataset.taxonomy` (`version`, `manifest_sha256`) pins the `mermaid-benthic`
-taxonomy. It is required when any entry has `labels: mermaid`.
 
 For a CoralNet dataset the groups are `s<id>`, one per source:
 
@@ -114,7 +108,7 @@ feature set does not index are dropped from the annotations and count against
 Training on CoralNet sources plus MERMAID takes two entries (see
 `sagemaker/configs/coralnet_all_plus_mermaid/training_config.yaml`): a
 `coralnet-raw` entry with `labels: coralnet` and a `mermaid` entry with
-`labels: mermaid`, plus the `taxonomy` pin.
+`labels: mermaid`.
 
 `scripts/generate_training_config.py` writes the `groups.csv` for the CoralNet
 sources it was given.
@@ -124,8 +118,7 @@ sources it was given.
 Each run records the pins it trained on:
 
 - MLflow params `dataset/<name>/{version,manifest_sha256,labels,groups_sha256,groups_n}`,
-  `dataset/<name>/features/{family,manifest_sha256}`, and
-  `taxonomy/<name>/{version,manifest_sha256}`. `groups_sha256` and `groups_n` are
+  and `dataset/<name>/features/{family,manifest_sha256}`. `groups_sha256` and `groups_n` are
   `all` when no `groups_csv` is set.
 - A `groups/<name>.csv` artifact for each dataset with a group selection.
 - A `training_data` block in `model.json`.
