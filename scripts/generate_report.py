@@ -173,7 +173,6 @@ TRAINING_ARTIFACTS = [
     ("project_stats_train_data.csv", "csv"),
     ("ba_counts.csv", "csv"),
     ("bagf_counts.csv", "csv"),
-    ("coralnet_label_mapping.csv", "csv"),
     ("unmapped_labels.csv", "csv"),
 ]
 

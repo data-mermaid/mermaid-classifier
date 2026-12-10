@@ -1821,7 +1821,7 @@ requires-dist = [
     { name = "scikit-learn", marker = "extra == 'inference'", specifier = "==1.5.2" },
     { name = "scikit-learn", marker = "extra == 'training'", specifier = "==1.5.2" },
     { name = "scipy", marker = "extra == 'training'", specifier = "==1.17.1" },
-    { name = "segdata-spec", marker = "extra == 'training'", git = "https://github.com/data-mermaid/mermaid-segmentation?subdirectory=packages%2Fsegdata-spec&rev=segdata-spec-v0.4.0" },
+    { name = "segdata-spec", marker = "extra == 'training'", git = "https://github.com/data-mermaid/mermaid-segmentation?subdirectory=packages%2Fsegdata-spec&rev=segdata-spec-v0.5.0" },
     { name = "torch", marker = "sys_platform == 'linux' and extra == 'cuda'", index = "https://download.pytorch.org/whl/cu128", conflict = { package = "mermaid-classifier", extra = "cuda" } },
     { name = "torch", marker = "sys_platform != 'linux' and extra == 'cuda'" },
     { name = "torch", marker = "extra == 'training'" },
@@ -3396,8 +3396,8 @@ wheels = [
 
 [[package]]
 name = "segdata-spec"
-version = "0.4.0"
-source = { git = "https://github.com/data-mermaid/mermaid-segmentation?subdirectory=packages%2Fsegdata-spec&rev=segdata-spec-v0.4.0#cd228b0833f592849a6805b7bb3b3203f4e4de43" }
+version = "0.5.0"
+source = { git = "https://github.com/data-mermaid/mermaid-segmentation?subdirectory=packages%2Fsegdata-spec&rev=segdata-spec-v0.5.0#281b8b41c58b283011da122c86301a2d73250d68" }
 dependencies = [
     { name = "awscrt" },
     { name = "boto3" },

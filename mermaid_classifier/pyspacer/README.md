@@ -2,10 +2,7 @@
 
 ## Architecture
 
-The training pipeline orchestrates two distinct data sources into a single training set:
-
-- **CoralNet**: Per-source CSV files in S3, one CSV per source. Labels use CoralNet-specific IDs that must be mapped to MERMAID BA+GF taxonomy via `CoralNetMermaidMapping`.
-- **MERMAID**: A single monolithic Parquet file in S3. Labels are already in BA+GF format.
+The training pipeline reads pinned segdata-spec dataset versions (a CoralNet one and a MERMAID one) into a single training set. Each version's `labels.parquet` carries the MERMAID BA+GF ids of its labels; the CoralNet build froze its CoralNet→MERMAID mapping into the version, and CoralNet points whose label is unmapped drop out.
 
 Both sources are loaded into a shared DuckDB `annotations` table using SQL (not pandas) as the ETL engine. All filtering, rollups, and validation happen via DuckDB queries.
 

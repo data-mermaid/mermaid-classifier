@@ -31,17 +31,7 @@ from pyspacer.segdata_fixtures import (
 )
 
 # CoralNet label 1 is the rare class, label 2 the common one.
-_MAPPING = [
-    {
-        "provider_id": str(label_id),
-        "provider_label": ba_id,
-        "benthic_attribute_id": ba_id,
-        "benthic_attribute_name": ba_id,
-        "growth_form_id": None,
-        "growth_form_name": None,
-    }
-    for label_id, ba_id in ((1, "ba_rare"), (2, "ba_common"))
-]
+_LABELS = [label_row(1, "ba_rare"), label_row(2, "ba_common")]
 
 
 def _points() -> list[tuple[str, int, int, int]]:
@@ -70,7 +60,7 @@ class SubsampleAfterMissingFeatureVectorDropTest(unittest.TestCase):
         cache = Path(tempfile.mkdtemp())
         self.addCleanup(shutil.rmtree, cache, ignore_errors=True)
         images = [Image(i, "s1") for i in ("img_a", "img_b", "img_c", "img_common")]
-        pin = publish_dataset(fake, "coralnet-raw", images, _points(), [label_row(1), label_row(2)])
+        pin = publish_dataset(fake, "coralnet-raw", images, _points(), _LABELS)
         features = publish_feature_set(fake, pin, ["img_c", "img_common"], n_missing=2)
         options = DatasetOptions(
             datasets=[PinnedDataset(pin=pin, features=features, labels="coralnet")],
@@ -82,7 +72,6 @@ class SubsampleAfterMissingFeatureVectorDropTest(unittest.TestCase):
         dataset = load_training_dataset(
             fake,
             options,
-            _MAPPING,
             feature_cache_dir=str(cache),
             download_max_workers=1,
             # True upstream gap is 2 of 4 distinct images (50%); 70 also

@@ -1,8 +1,8 @@
 """
 TrainingDataset: loads, transforms, and prepares annotation data for training.
 
-Syncs pinned segdata-spec dataset versions and their feature sets, maps each
-version's label IDs to MERMAID BA+GF, applies rollup/filter specs, checks
+Syncs pinned segdata-spec dataset versions and their feature sets, reads each
+version's MERMAID BA+GF ids from its labels.parquet, applies rollup/filter specs, checks
 feature coverage, and produces pyspacer-ready train/ref/val splits.
 """
 
@@ -30,14 +30,13 @@ from botocore import UNSIGNED
 from botocore.config import Config
 from botocore.exceptions import BotoCoreError
 from segdata_spec import DATASET_BUCKET
+from segdata_spec.features import EXTRACTOR_IDENTITY_KEYS, extractor_identity
 from segdata_spec.manifest import FeatureSetManifest
 from segdata_spec.read import (
     FeatureSet,
-    Taxonomy,
     VersionTables,
     open_feature_set,
     open_tables,
-    open_taxonomy,
 )
 from segdata_spec.sync import FeatureSyncResult, sync_feature_set, sync_tables
 from spacer.data_classes import Annotation, DataLocation, ImageLabels, LabelId
@@ -46,7 +45,6 @@ from spacer.task_utils import SplitMode, preprocess_labels
 from urllib3.exceptions import ProtocolError, ReadTimeoutError
 
 from mermaid_classifier.common.benthic_attributes import (
-    CoralNetMermaidMapping,
     combine_ba_gf,
     get_benthic_attribute_library,
     get_growth_form_library,
@@ -172,65 +170,29 @@ def select_groups(images: _Table, groups: frozenset[str] | None, dataset: str) -
 def check_labels_kind(labels: _Table, kind: LabelKind, dataset: str, source_type: str) -> None:
     """Refuse a `labels:` kind that labels.parquet or the manifest's source contradicts.
 
-    MERMAID labels carry a benthic attribute id on every row; CoralNet labels
-    carry none, since CoralNetMermaidMapping supplies them, and come only from
-    a CoralNet scrape.
+    CoralNet labels come only from a CoralNet scrape. MERMAID labels carry a
+    benthic attribute id on every row.
     """
     if kind == "coralnet" and source_type != CORALNET_SOURCE_TYPE:
         raise ValueError(
             f"{dataset} is declared `labels: coralnet`, but its manifest's source type is"
             f" {source_type!r}, not {CORALNET_SOURCE_TYPE!r}"
         )
-    n_mapped = labels.num_rows - labels.column("mermaid_benthic_attribute_id").null_count
-    if kind == "coralnet" and n_mapped:
+    n_unmapped = labels.column("mermaid_benthic_attribute_id").null_count
+    if kind == "mermaid" and n_unmapped:
         raise ValueError(
-            f"{dataset} is declared `labels: coralnet`, but {n_mapped} of its"
-            " labels.parquet rows carry a MERMAID benthic attribute id"
-        )
-    if kind == "mermaid" and n_mapped < labels.num_rows:
-        raise ValueError(
-            f"{dataset} is declared `labels: mermaid`, but {labels.num_rows - n_mapped} of its"
+            f"{dataset} is declared `labels: mermaid`, but {n_unmapped} of its"
             " labels.parquet rows carry no MERMAID benthic attribute id"
         )
 
 
-def coralnet_label_table(labels: _Table, mapping: CoralNetMermaidMapping) -> _Table:
-    """Map each CoralNet label ID in `labels` to its MERMAID BA+GF."""
-    rows: list[dict[str, Any]] = []
-    for label_id in labels.column("label_id").to_pylist():
-        key = str(label_id)
-        entry = mapping.mapping.get(key)
-        rows.append(
-            {
-                "label_id": label_id,
-                "benthic_attribute_id": None if entry is None else entry.benthic_attribute_id,
-                "growth_form_id": None if entry is None else entry.growth_form_id,
-            }
-        )
-    return pa.Table.from_pylist(rows, schema=_LABEL_TABLE_SCHEMA)
-
-
-def mermaid_label_table(labels: _Table, growth_forms: _Table, dataset: str) -> _Table:
-    """Map each label to its recorded BA and to the id of its growth form name.
-
-    An empty or null growth form name is no growth form, stored as ''.
-    """
-    gf_ids = dict(
-        zip(
-            growth_forms.column("name").to_pylist(),
-            growth_forms.column("id").to_pylist(),
-            strict=True,
-        )
-    )
-    names: list[str | None] = labels.column("mermaid_growth_form").to_pylist()
-    unknown = sorted({name for name in names if name and name not in gf_ids})
-    if unknown:
-        raise ValueError(f"{dataset}: growth forms absent from the pinned taxonomy: {unknown}")
+def ba_gf_table(labels: _Table) -> _Table:
+    """Each label's MERMAID BA+GF ids as labels.parquet records them."""
     return pa.table(
         {
             "label_id": labels.column("label_id"),
             "benthic_attribute_id": labels.column("mermaid_benthic_attribute_id"),
-            "growth_form_id": [gf_ids[name] if name else "" for name in names],
+            "growth_form_id": labels.column("mermaid_growth_form_id"),
         },
         schema=_LABEL_TABLE_SCHEMA,
     )
@@ -301,12 +263,6 @@ def _sync_with_retries(dataset: str, sync: Callable[[], FeatureSyncResult]) -> F
             )
             time.sleep(SYNC_RETRY_DELAY_SECONDS)
     raise AssertionError("unreachable")
-
-
-def feature_set_extractor(manifest: FeatureSetManifest) -> ExtractorSpec:
-    """The ExtractorSpec a feature set's manifest records."""
-    fields = ExtractorSpec.__dataclass_fields__
-    return ExtractorSpec.from_dict({name: manifest.extractor.get(name) for name in fields})
 
 
 def _read_holdout_groups(path: str | None) -> tuple[HoldoutGroups, str | None, bytes | None]:
@@ -1030,18 +986,10 @@ class TrainingDataset:
         """Sync every pinned version's tables and load their points as annotations."""
         cache_dir = Path(self._feature_dir)
         pins = {source.pin.name: source.pin for source in self.options.datasets}
-        sync_tables(client, pins, cache_dir, bucket=DATASET_BUCKET, taxonomy=self.options.taxonomy)
-        taxonomy = (
-            None
-            if self.options.taxonomy is None
-            else open_taxonomy(cache_dir, DATASET_BUCKET, self.options.taxonomy)
-        )
-        coralnet_mapping = CoralNetMermaidMapping()
+        sync_tables(client, pins, cache_dir, bucket=DATASET_BUCKET)
         for source in self.options.datasets:
             tables = open_tables(cache_dir, DATASET_BUCKET, source.pin)
-            self._append_annotations(
-                self._source_annotations(source, tables, taxonomy, coralnet_mapping)
-            )
+            self._append_annotations(self._source_annotations(source, tables))
 
         lookup_uri = self.options.mermaid_project_lookup_uri
         if lookup_uri and any(source.labels == "mermaid" for source in self.options.datasets):
@@ -1058,7 +1006,6 @@ class TrainingDataset:
         self.artifacts.mermaid_project_stats = self.compute_project_stats(site=Sites.MERMAID.value)
 
         if any(source.labels == "coralnet" for source in self.options.datasets):
-            self.artifacts.coralnet_label_mapping = coralnet_mapping.get_dataframe()
             self._drop_unmapped_labels()
             self.coralnet_source_ids = [
                 str(r[0])
@@ -1140,27 +1087,15 @@ class TrainingDataset:
                 f" MERMAID_PROJECT_LOOKUP_PERCENT_UNMATCHED_ALLOWED setting."
             )
 
-    def _source_annotations(
-        self,
-        source: PinnedDataset,
-        tables: VersionTables,
-        taxonomy: Taxonomy | None,
-        coralnet_mapping: CoralNetMermaidMapping,
-    ) -> _Table:
+    def _source_annotations(self, source: PinnedDataset, tables: VersionTables) -> _Table:
         name = source.pin.name
         if tables.points is None:
             raise ValueError(f"{name} is not a points dataset, so it has no points to train on")
         check_labels_kind(tables.labels, source.labels, name, tables.manifest.source.type)
-        if source.labels == "coralnet":
-            label_table = coralnet_label_table(tables.labels, coralnet_mapping)
-        elif taxonomy is None:
-            raise ValueError(f"{name} has `labels: mermaid`, which needs a taxonomy pin")
-        else:
-            label_table = mermaid_label_table(tables.labels, taxonomy.growth_forms, name)
         return dataset_annotations(
             tables.points,
             select_groups(tables.images, self.groups[name], name),
-            label_table,
+            ba_gf_table(tables.labels),
             site=Sites(source.labels),
             dataset=name,
         )
@@ -1233,26 +1168,21 @@ class TrainingDataset:
                 " the training config."
             )
         declared = extractor_spec_from_weights(self.options.feature_extractor_weights)
-        found = {
-            f"{name} feature set {manifest.family}": feature_set_extractor(manifest)
-            for name, manifest in manifests.items()
-        }
+        declared_identity = dict(zip(EXTRACTOR_IDENTITY_KEYS, declared.identity(), strict=True))
         differing = {
-            source: spec for source, spec in found.items() if spec.identity() != declared.identity()
+            f"{name} feature set {manifest.family}": identity
+            for name, manifest in manifests.items()
+            if (identity := extractor_identity(manifest.extractor)) != declared_identity
         }
         if differing:
-            detail = "\n".join(
-                f"  {source}: {spec.describe()}" for source, spec in differing.items()
-            )
+            detail = "\n".join(f"  {source}: {identity}" for source, identity in differing.items())
             raise ValueError(
                 "Feature sets record a different extractor from"
                 f" dataset.feature_extractor_weights ({declared.describe()}), so"
                 f" their vectors are not what this run declares:\n{detail}"
             )
-        # A producer's own record names where the weights were used.
-        spec = next(iter(found.values()), declared)
-        logger.info("Feature extractor for this run: %s", spec.describe())
-        return spec
+        logger.info("Feature extractor for this run: %s", declared.describe())
+        return declared
 
     def handle_missing_feature_vectors(self, indexes: Mapping[str, _Table]) -> None:
         """Drop annotations of images their dataset's feature index lacks.

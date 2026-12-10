@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import argparse
 import hashlib
+import io
 import json
 import shutil
 import sys
@@ -21,6 +22,7 @@ from pathlib import Path
 from typing import Any
 from unittest import mock
 
+import numpy as np
 import pyarrow as pa
 from botocore.exceptions import ClientError
 from segdata_spec import DATASET_BUCKET
@@ -65,6 +67,18 @@ EXTRACTOR = {
     "weights_uri": "s3://test-bucket/efficientnet.pt",
     "weights_sha256": "0" * 64,
 }
+
+
+def _vector(rowcols: list[tuple[int, int]]) -> bytes:
+    """A ``.featurevector`` npz holding ``rowcols`` and zero features."""
+    buf = io.BytesIO()
+    np.savez(
+        buf,
+        rows=np.array([r for r, _ in rowcols]),
+        cols=np.array([c for _, c in rowcols]),
+        feat=np.zeros((len(rowcols), 1280), np.float32),
+    )
+    return buf.getvalue()
 
 
 # ---- fake S3 ---------------------------------------------------------
@@ -198,6 +212,7 @@ def _publish(fake: FakeS3, images: dict[str, tuple[str, str]], points: list[tupl
                 "mermaid_benthic_attribute_id": [None],
                 "mermaid_benthic_attribute": [None],
                 "mermaid_growth_form": [None],
+                "mermaid_growth_form_id": [None],
                 "mapping_source": ["identity"],
             }
         ),
@@ -382,13 +397,38 @@ class ExtractImageTest(RunHarness):
             {"i1": ("s1/i1.jpg", "s1"), "i2": ("s1/i2.jpg", "s1")},
             [("i1", 1, 1), ("i2", 2, 2)],
         )
-        self.fake.seed(f"{FEATURE_PREFIX}i1.featurevector", b"old")
+        old = _vector([(1, 1), (7, 7)])
+        self.fake.seed(f"{FEATURE_PREFIX}i1.featurevector", old)
 
         counters = self.run_script(pin)
 
         self.assertEqual(self.image_gets(), [IMAGE_PREFIX + "s1/i2.jpg"])
-        self.assertEqual(self.fake.objects[(BUCKET, f"{FEATURE_PREFIX}i1.featurevector")], b"old")
+        self.assertEqual(self.fake.objects[(BUCKET, f"{FEATURE_PREFIX}i1.featurevector")], old)
         self.assertEqual((counters.images_ok, counters.images_skipped), (1, 1))
+
+    def test_an_image_whose_family_file_lacks_a_point_is_put_under_its_points_digest(self):
+        pin = _publish(self.fake, {"i1": ("s1/i1.jpg", "s1")}, [("i1", 3, 4), ("i1", 1, 1)])
+        old = _vector([(1, 1)])
+        self.fake.seed(f"{FEATURE_PREFIX}i1.featurevector", old)
+
+        counters = self.run_script(pin)
+
+        # sha256(b"1,1\n3,4\n")[:8]
+        self.assertEqual(self.feature_puts(), [f"{FEATURE_PREFIX}i1~p33574986.featurevector"])
+        self.assertEqual([m["rowcols"] for m in self.extract_msgs], [[(1, 1), (3, 4)]])
+        self.assertEqual(self.fake.objects[(BUCKET, f"{FEATURE_PREFIX}i1.featurevector")], old)
+        self.assertEqual(counters.images_ok, 1)
+
+    def test_a_lacking_family_file_whose_points_digest_file_exists_is_skipped_without_a_get(self):
+        pin = _publish(self.fake, {"i1": ("s1/i1.jpg", "s1")}, [("i1", 3, 4), ("i1", 1, 1)])
+        self.fake.seed(f"{FEATURE_PREFIX}i1.featurevector", _vector([(1, 1)]))
+        self.fake.seed(f"{FEATURE_PREFIX}i1~p33574986.featurevector", b"done")
+
+        counters = self.run_script(pin)
+
+        self.assertEqual(self.image_gets(), [])
+        self.assertEqual(self.feature_puts(), [])
+        self.assertEqual(counters.images_skipped, 1)
 
     def test_a_png_image_is_read_from_its_exact_key(self):
         pin = _publish(self.fake, {"i7": ("s2/i7.png", "s2")}, [("i7", 1, 1)])
@@ -488,6 +528,12 @@ class DryRunTest(RunHarness):
         self.assertEqual(self.image_gets(), [])
         self.assertEqual(self.extract_msgs, [])
         self.assertEqual((counters.images_ok, counters.images_failed), (2, 0))
+
+
+class PointDigestTest(unittest.TestCase):
+    def test_the_digest_hashes_the_distinct_points_in_order(self):
+        # sha256(b"1,3\n2,4\n")[:8]
+        self.assertEqual(bfs.point_digest([(2, 4), (1, 3), (1, 3)]), "d9606869")
 
 
 class ParseShardTest(unittest.TestCase):
