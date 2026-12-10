@@ -1,17 +1,20 @@
 # Training Config: coralnet_all_plus_mermaid_coarse_grouped_minsupport
 
-Generated 2026-11-27 16:31 UTC by
+Generated 2026-12-10 21:47 UTC by
 `scripts/generate_training_config.py`. Regenerate with:
 
 ```
 scripts/generate_training_config.py --output-dir sagemaker/configs/coralnet_all_plus_mermaid_coarse_grouped_minsupport --roll-up-species --roll-up-region-specific --min-support-counts sagemaker/configs/coralnet_all_plus_mermaid_coarse_grouped_minsupport/support_counts.csv --min-points 500 --min-groups 10 --training-config sagemaker/configs/coralnet_all_plus_mermaid_coarse_grouped_minsupport/training_config.yaml
 ```
 
-`support_counts.csv` (and its provenance sidecar) were generated on 2026-11-26
-against the coarse label set, which holds 94 classes with rows, by:
+`support_counts.csv` (and its provenance sidecar) were generated on 2026-12-10
+against the coarse label set, on this config's dataset pins. The count runs on a
+directory that holds this config's `training_config.yaml` and
+`holdout_groups.csv` with the `rollups.csv` and `included_labels.csv` of
+`../coralnet_all_plus_mermaid_coarse_grouped`:
 
 ```
-scripts/count_class_support.py --config-dir sagemaker/configs/coralnet_all_plus_mermaid_coarse_grouped --out sagemaker/configs/coralnet_all_plus_mermaid_coarse_grouped_minsupport/support_counts.csv
+scripts/count_class_support.py --config-dir <that directory> --out sagemaker/configs/coralnet_all_plus_mermaid_coarse_grouped_minsupport/support_counts.csv
 ```
 
 ## Logic
@@ -32,7 +35,7 @@ MERMAID API. For each CoralNet-mapped benthic attribute:
 | --- | --- | --- |
 | `drive_label_mappings/coralnet_labels_mermaid_mapping_annotations - mapped_to_mermaid_attributes.csv` | 2026-04-28 21:40:41 UTC | `40164622ad` |
 | `sagemaker/sources/CoralNetSourcesKept.csv` | 2026-02-17 20:26:28 UTC | `f57b50298e` |
-| `sagemaker/configs/coralnet_all_plus_mermaid_coarse_grouped_minsupport/support_counts.csv` | 2026-11-26 23:29:27 UTC | `2b3aece320` |
+| `sagemaker/configs/coralnet_all_plus_mermaid_coarse_grouped_minsupport/support_counts.csv` | 2026-12-10 21:46:44 UTC | `33ae12b622` |
 
 Live MERMAID API (snapshotted at run time):
 - `https://api.datamermaid.org/v1/benthicattributes/?limit=5000` -> sha1 `1ad95d3ef5`
@@ -42,12 +45,12 @@ Live MERMAID API (snapshotted at run time):
 
 - `groups.csv` - **327** CoralNet source groups. The generator writes it but it
   is not kept: the training config names no `groups_csv`, so every group trains.
-- `included_labels.csv` - **82** `(ba_id, gf_id)` rows
+- `included_labels.csv` - **81** `(ba_id, gf_id)` rows
   (Porites contributes 3 rows for the Branching / Massive / other-none buckets;
   every other class-set BA contributes 1 row).
-- `rollups.csv` - **260** unique `(from_ba, from_gf)` rows:
+- `rollups.csv` - **262** unique `(from_ba, from_gf)` rows:
     - GF-collapse rows (top-108 BA with non-bucket GF -> same BA, empty GF): 37
-    - cross-BA rollups (species or genus -> class-set ancestor): 223
+    - cross-BA rollups (species or genus -> class-set ancestor): 225
 
 ### Porites buckets
 
@@ -77,7 +80,7 @@ CoralNet mappings dropped because their BA is in EXCLUDED_NAMES: 67.
 ### Other dropped CoralNet mappings
 
 - Source BA UUID not in MERMAID API: 0
-- No top-108 ancestor in the parent chain: 103
+- No top-108 ancestor in the parent chain: 101
 - CoralNet mapping with null benthic_attribute_id: 0
 
 ## Deviation from notebook (justified)
@@ -97,7 +100,7 @@ Rules: species, region-specific (exactly one MERMAID region), min support (>= 50
 
 Classes added as roll-up targets (7): Agariciidae, Astrocoeniidae, Fungiidae, Meandrinidae, Mussidae, Oculinidae, Siderastrea.
 
-Labels whose class changes (53), CoralNet-mapped or top-108:
+Labels whose class changes (54), CoralNet-mapped or top-108:
 
 | Label | Class without rules | Class with rules |
 | --- | --- | --- |
@@ -125,6 +128,7 @@ Labels whose class changes (53), CoralNet-mapped or top-108:
 | Favia fragum | Favia fragum | Favia |
 | Halomitra | Hard coral | Fungiidae |
 | Helioseris cucullata | Hard coral | Agariciidae |
+| Herpolitha | Herpolitha | Fungiidae |
 | Isophyllia rigida | Hard coral | Mussidae |
 | Isophyllia sinuosa | Hard coral | Mussidae |
 | Lithophyllon | Hard coral | Fungiidae |
@@ -141,6 +145,7 @@ Labels whose class changes (53), CoralNet-mapped or top-108:
 | Orbicella franksi | Orbicella franksi | Oculinidae |
 | Oulastrea | Oulastrea | Hard coral |
 | Oxypora | Oxypora | Hard coral |
+| Pectinia | Pectinia | Hard coral |
 | Plerogyra | Plerogyra | Hard coral |
 | Podabacia | Podabacia | Fungiidae |
 | Polyphyllia | Polyphyllia | Fungiidae |
@@ -148,32 +153,32 @@ Labels whose class changes (53), CoralNet-mapped or top-108:
 | Pseudodiploria clivosa | Hard coral | Mussidae |
 | Pseudodiploria strigosa | Hard coral | Mussidae |
 | Sandalolitha | Sandalolitha | Fungiidae |
-| Sea cucumber | Sea cucumber | (dropped) |
 | Siderastrea | Hard coral | Siderastrea |
 | Siderastrea radians | Hard coral | Siderastrea |
 | Siderastrea siderea | Siderastrea siderea | Siderastrea |
 | Stephanocoenia intersepta | Stephanocoenia intersepta | Astrocoeniidae |
 | Stylocoeniella | Stylocoeniella | Astrocoeniidae |
 
-The support counts' provenance check covers the dataset, group, taxonomy and project-lookup pins and the counts file itself. It does not verify the label-filter, rollup or excluded-images CSVs the counts were made with: regenerate the counts after editing them.
+The support counts' provenance check covers the dataset, group and project-lookup pins and the counts file itself. It does not verify the label-filter, rollup or excluded-images CSVs the counts were made with: regenerate the counts after editing them.
 
-Classes rolled up by min support (16), in roll-up order:
+Classes rolled up by min support (17), in roll-up order:
 
 | Class | Points | Groups | Target |
 | --- | --- | --- | --- |
-| Sandalolitha | 177 | 35 | Fungiidae |
-| Ctenactis | 301 | 46 | Fungiidae |
-| Podabacia | 68 | 12 | Fungiidae |
-| Cycloseris | 42 | 13 | Fungiidae |
-| Oxypora | 308 | 35 | Hard coral |
+| Sandalolitha | 100 | 12 | Fungiidae |
+| Ctenactis | 97 | 12 | Fungiidae |
+| Podabacia | 65 | 10 | Fungiidae |
+| Cycloseris | 23 | 6 | Fungiidae |
+| Herpolitha | 236 | 17 | Fungiidae |
+| Oxypora | 326 | 12 | Hard coral |
 | Polyphyllia | 31 | 4 | Fungiidae |
-| Dichocoenia | 299 | 17 | Meandrinidae |
-| Stylocoeniella | 118 | 39 | Astrocoeniidae |
-| Caulastraea | 206 | 45 | Hard coral |
-| Lobophylliidae | 308 | 35 | Hard coral |
-| Coeloseris | 15 | 8 | Agariciidae |
-| Scleractinia | 308 | 35 | Hard coral |
-| Merulinidae | 206 | 45 | Hard coral |
-| Sea cucumber | 464 | 63 | (dropped) |
-| Plerogyra | 174 | 15 | Hard coral |
+| Dichocoenia | 138 | 15 | Meandrinidae |
+| Stylocoeniella | 27 | 12 | Astrocoeniidae |
+| Caulastraea | 90 | 15 | Hard coral |
+| Pectinia | 312 | 17 | Hard coral |
+| Lobophylliidae | 326 | 12 | Hard coral |
+| Coeloseris | 16 | 6 | Agariciidae |
+| Scleractinia | 326 | 12 | Hard coral |
+| Merulinidae | 402 | 25 | Hard coral |
+| Plerogyra | 147 | 13 | Hard coral |
 | Oulastrea | 22 | 3 | Hard coral |

@@ -3,44 +3,44 @@
 # level first. The generation commands are in README.md and the per-class
 # counts are in support_counts.csv.
 #
-# Taxonomy, MERMAID lookup, split and subsample settings match
-# ../coralnet_all_plus_mermaid_coarse_grouped/training_config.yaml, and so do the
-# datasets except MERMAID: it pins mermaid@20261207-9b3e1d0, a pool-built republish
-# with the same images, points and labels as that config's 20261124-cfc389d. The holdout
-# groups (holdout_groups.csv) are a byte-identical copy of that config's file,
-# so results are comparable with a run of the grouped config. Earlier
-# min-support runs (daa1b079, 31c89e1b) used the retired data path and a
-# different holdout, so they are not comparable.
-#
-# NOTE: images the feature sets do not index count against
-# TRAINING_INPUTS_PERCENT_MISSING_ALLOWED below.
+# Datasets: coralnet@20261210-78ff498, whose labels.parquet carries the MERMAID
+# ids of the CoralNet label mapping frozen when the version was built, and
+# mermaid@20261209-281b8b4. support_counts.csv, rollups.csv and
+# included_labels.csv were generated on these pins (see README.md). The
+# holdout groups (holdout_groups.csv, holdout_groups_coverage.csv) were selected
+# on these pins on 2026-12-10 by:
+#   uv run python scripts/select_holdout_groups.py \
+#       --config-dir sagemaker/configs/coralnet_all_plus_mermaid_coarse_grouped_minsupport \
+#       --beta-sources <the Beta (pre-v1) CoralNet source list> \
+#       --seed 0 --max-test-point-frac 0.10 --folds 5 --no-write-fold-configs
+# so results are not comparable with runs of the grouped config.
 
 dataset:
   # Image-grouped split: all annotations of an image stay in one split.
   split_mode: images
   # Every CoralNet source (no groups_csv) plus every MERMAID image.
   datasets:
-    - name: coralnet-raw
-      version: 20261124-5ab21b3
-      manifest_sha256: b74e2a9fa32b340e117c0e6f2e0c6fcc64dc1d2df5011778ba0bde76e2568e8b
+    - name: coralnet
+      version: 20261210-78ff498
+      manifest_sha256: 2971c70846f915b497f71e176852b109717c271a11e46d746a891a11b7928650
       features:
         family: efficientnet-v1
-        manifest_sha256: c557feffdeb3f89ec82270563b2942d0c4bbe7c976a3568cb92bb91dcfe9935e
+        manifest_sha256: 8436deca6eb0de15540ee5a5d5074b09461c1ccc2cc36c8877a304f22d27c7d2
       labels: coralnet
     - name: mermaid
-      version: 20261207-9b3e1d0
-      manifest_sha256: a426226ceaa5b689ee4203d3ce0babd22234b7060a3ff64f0a0d49be4671da7e
+      version: 20261209-281b8b4
+      manifest_sha256: 8084314947cfcd5a69b3ddc5336d52955a8c1e6b4117012b37c1f4e7c763ac34
       features:
         family: efficientnet-v1
-        manifest_sha256: e599d886323a1636722c6c0c6df6bcaddb2130645dd6e14c77a24eaf05bca56f
+        manifest_sha256: 41ef4f5b9296e7b0235dac1ed339392af2e9e7a61a3e33c267ee5a340e83c380
       labels: mermaid
   # Private bucket. The lookup must never go to the public coral-reef-training bucket.
   # Generated 2026-10-19 from prod (read-only). Verified 2026-11-26 to cover all
-  # 18,002 images of mermaid@20261124-cfc389d (49 projects), which are the same
-  # images as mermaid@20261207-9b3e1d0. Unmatched MERMAID
+  # 18,002 images of mermaid@20261124-cfc389d (49 projects); the 17,977 images of
+  # mermaid@20261209-281b8b4 are a subset of them. Unmatched MERMAID
   # images fail the run (MERMAID_PROJECT_LOOKUP_PERCENT_UNMATCHED_ALLOWED defaults to 0).
   mermaid_project_lookup_uri: s3://dev-datamermaid-sm-sources/etl-outputs/mermaid/mermaid_image_projects_20261019.parquet
-  # Byte-identical copy of the grouped config's selection. Do not regenerate it.
+  # Re-run the selection in the header if the pinned datasets or the labels change.
   holdout_groups_csv: holdout_groups.csv
   holdout_fold: test
   holdout_max_per_class: 3000
@@ -51,13 +51,13 @@ dataset:
   included_labels_csv: included_labels.csv
   ref_val_ratios: [0.1, 0.1]
   # Class-balanced subsampling. The per-class cap is total_annotations // K,
-  # where K counts the classes with rows after rollup. K = 82 for this
-  # min-support class set (counted 2026-11-26), so 16,400,000 keeps the
+  # where K counts the classes with rows after rollup. K = 81 for this
+  # min-support class set (counted 2026-12-10), so 16,200,000 keeps the
   # per-class cap at 200,000 (the coarse grouped config's 94 classes use
   # 18,800,000 for the same cap).
   subsample:
     strategy: balanced
-    total_annotations: 16400000
+    total_annotations: 16200000
     min_per_class: 200
     # Spreads each class's quota across sources. Seed salts the per-image hash.
     within_class: source_spread
@@ -77,9 +77,7 @@ mlflow:
 env:
   # MLFLOW_TRACKING_SERVER is set by the launcher from --mlflow-tracking-uri;
   # do not override here.
-  # The measured upstream gap is ~7.3% of distinct CoralNet feature vectors
-  # (raw images absent upstream — unfixable). The threshold is measured on
-  # distinct feature vectors, so "5" would abort the run; "10" tolerates the
-  # gap and drops the unbacked annotations.
-  TRAINING_INPUTS_PERCENT_MISSING_ALLOWED: "10"
+  # The feature sets cover every annotated image except 17 CoralNet images with
+  # more than pyspacer's 1,000 points per image, so a larger gap means broken inputs.
+  TRAINING_INPUTS_PERCENT_MISSING_ALLOWED: "1"
   MLFLOW_HTTP_REQUEST_MAX_RETRIES: "2"

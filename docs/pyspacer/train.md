@@ -31,12 +31,12 @@ copy):
 ```yaml
 dataset:
   datasets:                        # pinned dataset versions in mermaid-ic-datasets
-    - name: coralnet-raw
-      version: 20261124-5ab21b3
-      manifest_sha256: b74e2a9fa32b340e117c0e6f2e0c6fcc64dc1d2df5011778ba0bde76e2568e8b
+    - name: coralnet
+      version: 20261210-78ff498
+      manifest_sha256: 2971c70846f915b497f71e176852b109717c271a11e46d746a891a11b7928650
       features:
         family: efficientnet-v1
-        manifest_sha256: "c557feffdeb3f89ec82270563b2942d0c4bbe7c976a3568cb92bb91dcfe9935e"
+        manifest_sha256: "8436deca6eb0de15540ee5a5d5074b09461c1ccc2cc36c8877a304f22d27c7d2"
       labels: coralnet            # or: mermaid
       groups_csv: groups.csv      # optional; omit to train on every group
   feature_extractor_weights: s3://mermaid-config/classifier/v1/efficientnet_weights.pt
@@ -106,9 +106,10 @@ feature set does not index are dropped from the annotations and count against
 `TRAINING_INPUTS_PERCENT_MISSING_ALLOWED`; above that percentage the run stops.
 
 Training on CoralNet sources plus MERMAID takes two entries (see
-`sagemaker/configs/coralnet_all_plus_mermaid/training_config.yaml`): a
-`coralnet-raw` entry with `labels: coralnet` and a `mermaid` entry with
-`labels: mermaid`.
+`sagemaker/configs/coralnet_all_plus_mermaid_coarse_grouped_minsupport/training_config.yaml`):
+a `coralnet` entry with `labels: coralnet` and a `mermaid` entry with
+`labels: mermaid`. A `coralnet-raw` version's `labels.parquet` maps no label to
+MERMAID and has no `mermaid_growth_form_id` column, so it cannot be trained on.
 
 `scripts/generate_training_config.py` writes the `groups.csv` for the CoralNet
 sources it was given.
@@ -199,9 +200,9 @@ from segdata_spec.manifest import FeatureSetPin, Pin
 from mermaid_classifier.training.subsample import SubsampleOptions
 
 dataset = Pin(
-    name="coralnet-raw",
-    version="20261124-5ab21b3",
-    manifest_sha256="b74e2a9fa32b340e117c0e6f2e0c6fcc64dc1d2df5011778ba0bde76e2568e8b",
+    name="coralnet",
+    version="20261210-78ff498",
+    manifest_sha256="2971c70846f915b497f71e176852b109717c271a11e46d746a891a11b7928650",
 )
 
 runner = MLflowTrainingRunner(
@@ -212,7 +213,7 @@ runner = MLflowTrainingRunner(
                 features=FeatureSetPin(
                     dataset=dataset,
                     family="efficientnet-v1",
-                    manifest_sha256="c557feffdeb3f89ec82270563b2942d0c4bbe7c976a3568cb92bb91dcfe9935e",
+                    manifest_sha256="8436deca6eb0de15540ee5a5d5074b09461c1ccc2cc36c8877a304f22d27c7d2",
                 ),
                 labels="coralnet",
                 groups_csv="labels/groups.csv",   # None trains on every group
