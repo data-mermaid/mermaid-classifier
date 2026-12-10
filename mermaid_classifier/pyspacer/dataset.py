@@ -30,6 +30,7 @@ from botocore import UNSIGNED
 from botocore.config import Config
 from botocore.exceptions import BotoCoreError
 from segdata_spec import DATASET_BUCKET
+from segdata_spec.features import EXTRACTOR_IDENTITY_KEYS, extractor_identity
 from segdata_spec.manifest import FeatureSetManifest
 from segdata_spec.read import (
     FeatureSet,
@@ -262,12 +263,6 @@ def _sync_with_retries(dataset: str, sync: Callable[[], FeatureSyncResult]) -> F
             )
             time.sleep(SYNC_RETRY_DELAY_SECONDS)
     raise AssertionError("unreachable")
-
-
-def feature_set_extractor(manifest: FeatureSetManifest) -> ExtractorSpec:
-    """The ExtractorSpec a feature set's manifest records."""
-    fields = ExtractorSpec.__dataclass_fields__
-    return ExtractorSpec.from_dict({name: manifest.extractor.get(name) for name in fields})
 
 
 def _read_holdout_groups(path: str | None) -> tuple[HoldoutGroups, str | None, bytes | None]:
@@ -1173,26 +1168,21 @@ class TrainingDataset:
                 " the training config."
             )
         declared = extractor_spec_from_weights(self.options.feature_extractor_weights)
-        found = {
-            f"{name} feature set {manifest.family}": feature_set_extractor(manifest)
-            for name, manifest in manifests.items()
-        }
+        declared_identity = dict(zip(EXTRACTOR_IDENTITY_KEYS, declared.identity(), strict=True))
         differing = {
-            source: spec for source, spec in found.items() if spec.identity() != declared.identity()
+            f"{name} feature set {manifest.family}": identity
+            for name, manifest in manifests.items()
+            if (identity := extractor_identity(manifest.extractor)) != declared_identity
         }
         if differing:
-            detail = "\n".join(
-                f"  {source}: {spec.describe()}" for source, spec in differing.items()
-            )
+            detail = "\n".join(f"  {source}: {identity}" for source, identity in differing.items())
             raise ValueError(
                 "Feature sets record a different extractor from"
                 f" dataset.feature_extractor_weights ({declared.describe()}), so"
                 f" their vectors are not what this run declares:\n{detail}"
             )
-        # A producer's own record names where the weights were used.
-        spec = next(iter(found.values()), declared)
-        logger.info("Feature extractor for this run: %s", spec.describe())
-        return spec
+        logger.info("Feature extractor for this run: %s", declared.describe())
+        return declared
 
     def handle_missing_feature_vectors(self, indexes: Mapping[str, _Table]) -> None:
         """Drop annotations of images their dataset's feature index lacks.

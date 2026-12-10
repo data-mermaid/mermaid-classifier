@@ -55,7 +55,6 @@ EXTRACTOR = {
     "class_path": "spacer.extractors.efficientnet.EfficientNetExtractor",
     "crop_size": 224,
     "feature_dim": 1280,
-    "weights_uri": "s3://test-bucket/efficientnet.pt",
     "weights_sha256": "0" * 64,
 }
 
@@ -321,7 +320,7 @@ def load_training_dataset(
         mock.patch("mermaid_classifier.pyspacer.dataset.make_s3_client", return_value=fake),
         mock.patch(
             "mermaid_classifier.pyspacer.dataset.extractor_spec_from_weights",
-            return_value=ExtractorSpec.from_dict(dict(extractor)),
+            side_effect=lambda uri: ExtractorSpec.from_dict({**extractor, "weights_uri": uri}),
         ),
         mock.patch(
             "mermaid_classifier.pyspacer.dataset.get_benthic_attribute_library",
