@@ -12,17 +12,17 @@ so a family never holds vectors from two extractors. Every vector is put with
 ``If-None-Match: *``: the bucket refuses unconditional puts, and a file that
 already exists is never replaced.
 
-A family's files are keyed by image id alone, so dataset versions that share
-an image store share them. Within a family an image's points must therefore not
-change across versions: ``segdata features attach`` refuses a vector that lacks
-one of the version's points.
+A family's files are keyed by image id, so dataset versions that share an
+image store share them. When an image's base file lacks some of the version's
+points, its vector goes to ``<image_id>~p<digest>.featurevector`` instead, the
+digest naming the points; ``segdata features attach`` adopts it there.
 
 This script does not publish a feature-set index. ``segdata features attach``
 adopts the family's files for a version and publishes the index.
 
 Resumability
 ------------
-A re-run skips every image whose family file already exists, so the bucket is
+A re-run skips every image whose vector already exists, so the bucket is
 the record of progress. ``--shard i/n`` splits the selected images by a stable
 hash of the image id, so parallel workers never write the same image.
 
@@ -87,6 +87,7 @@ def _early_profile_from_argv(argv: list[str]) -> str | None:
 import argparse
 import csv
 import hashlib
+import io
 import json
 import logging
 import tempfile
@@ -100,6 +101,7 @@ from pathlib import Path, PurePosixPath
 from typing import Any
 
 import boto3
+import numpy as np
 import pyarrow as pa
 import pyarrow.compute as _pc
 from botocore.exceptions import ClientError
@@ -328,16 +330,51 @@ def feature_family_prefix(image_store: ImageStore, bucket: str, family: str) -> 
     return feature_file_key(image_store, bucket, family, "_").rsplit("/", 1)[0] + "/"
 
 
-def list_existing_image_ids(client: Any, bucket: str, prefix: str) -> set[str]:
-    """Return the image ids that have an unsuffixed ``.featurevector`` under ``prefix``."""
-    existing: set[str] = set()
+def list_family_stems(client: Any, bucket: str, prefix: str) -> set[str]:
+    """Return the stem of every ``.featurevector`` directly under ``prefix``, suffixed or not."""
+    stems: set[str] = set()
     paginator = client.get_paginator("list_objects_v2")
     for page in paginator.paginate(Bucket=bucket, Prefix=prefix):
         for obj in page.get("Contents", []):
             name = obj["Key"][len(prefix) :]
-            if "/" not in name and "~" not in name and name.endswith(".featurevector"):
-                existing.add(name.removesuffix(".featurevector"))
-    return existing
+            if "/" not in name and name.endswith(".featurevector"):
+                stems.add(name.removesuffix(".featurevector"))
+    return stems
+
+
+def point_digest(rowcols: Iterable[tuple[int, int]]) -> str:
+    r"""Return the first 8 hex digits of the sha256 of the distinct ``rowcols``, sorted.
+
+    The hashed bytes are one ``"<row>,<col>\n"`` line per point. This mirrors segdata-etl's
+    ``_point_digest`` (``segdata_etl/common/featurevector.py``), which keys the vector of an
+    image whose base file lacks its points; ``segdata features attach`` looks for that key.
+    """
+    lines = "".join(f"{row},{col}\n" for row, col in sorted(set(rowcols)))
+    return hashlib.sha256(lines.encode("utf-8")).hexdigest()[:8]
+
+
+def vector_rowcols(data: bytes) -> set[tuple[int, int]]:
+    """Return the (row, col) points a ``.featurevector`` npz holds."""
+    with np.load(io.BytesIO(data), allow_pickle=False) as npz:
+        return set(zip(npz["rows"].tolist(), npz["cols"].tolist(), strict=True))
+
+
+def lacking_bases(
+    client: Any,
+    bucket: str,
+    keys: Mapping[str, str],
+    rowcols: Mapping[str, list[tuple[int, int]]],
+    max_io_workers: int,
+) -> set[str]:
+    """Return the image ids whose base family file at ``keys[id]`` lacks one of their points."""
+
+    def lacks(image_id: str) -> bool:
+        data = client.get_object(Bucket=bucket, Key=keys[image_id])["Body"].read()
+        return not set(rowcols[image_id]) <= vector_rowcols(data)
+
+    with ThreadPoolExecutor(max_workers=max_io_workers) as executor:
+        verdicts = executor.map(lacks, keys)
+        return {i for i, lacking in zip(keys, verdicts, strict=True) if lacking}
 
 
 def download_image(client: Any, bucket: str, key: str, etag: str, dest: Path) -> Path:
@@ -574,6 +611,7 @@ class ImageJob:
     key: str
     etag: str
     rowcols: list[tuple[int, int]]
+    suffix: str | None = None
 
 
 def load_tables(client: Any, pin: Pin, cache_dir: Path, bucket: str) -> Any:
@@ -589,24 +627,32 @@ def load_tables(client: Any, pin: Pin, cache_dir: Path, bucket: str) -> Any:
 
 def plan_jobs(
     images: Any,  # pyarrow.Table (untyped)
-    points: Any,  # pyarrow.Table (untyped)
-    existing: set[str],
+    rowcols: Mapping[str, list[tuple[int, int]]],
+    stems: set[str],
+    lacking: set[str],
 ) -> tuple[list[ImageJob], list[str], list[str]]:
-    """Split the selected images into jobs, ids whose family file exists, and ids with no points."""
-    ids = images.column("image_id").to_pylist()
-    rowcols = rowcols_by_image(points, ids)
+    """Split the selected images into jobs, ids whose family file exists, and ids with no points.
+
+    An image in ``lacking`` has a base file without all its points; its vector is keyed
+    ``<image_id>~p<digest>`` and counts as existing when that file is in ``stems``.
+    """
     jobs: list[ImageJob] = []
     exists: list[str] = []
     no_points: list[str] = []
     for image_id, key, etag in zip(
-        ids, images.column("key").to_pylist(), images.column("etag").to_pylist(), strict=True
+        images.column("image_id").to_pylist(),
+        images.column("key").to_pylist(),
+        images.column("etag").to_pylist(),
+        strict=True,
     ):
-        if image_id in existing:
+        suffix = f"p{point_digest(rowcols[image_id])}" if image_id in lacking else None
+        stem = image_id if suffix is None else f"{image_id}~{suffix}"
+        if stem in stems:
             exists.append(image_id)
         elif not rowcols[image_id]:
             no_points.append(image_id)
         else:
-            jobs.append(ImageJob(image_id, key, etag, rowcols[image_id]))
+            jobs.append(ImageJob(image_id, key, etag, rowcols[image_id], suffix))
     return jobs, exists, no_points
 
 
@@ -690,8 +736,15 @@ def run(
 
     if not dry_run:
         claim_extractor(client, bucket, store, family, extractor_spec)
-    existing = list_existing_image_ids(client, bucket, feature_family_prefix(store, bucket, family))
-    jobs, exists, no_points = plan_jobs(selected, tables.points, existing)
+    stems = list_family_stems(client, bucket, feature_family_prefix(store, bucket, family))
+    ids = selected.column("image_id").to_pylist()
+    rowcols = rowcols_by_image(tables.points, ids)
+    bases = {
+        i: feature_file_key(store, bucket, family, i) for i in ids if i in stems and rowcols[i]
+    }
+    lacking = lacking_bases(client, bucket, bases, rowcols, max_io_workers)
+    logger.info("%d of %d family file(s) lack points of their image.", len(lacking), len(bases))
+    jobs, exists, no_points = plan_jobs(selected, rowcols, stems, lacking)
     for image_id in exists:
         counters.images_skipped += 1
         record_progress(progress_writer, image_id, "skipped", reason="exists")
@@ -761,7 +814,7 @@ def _run_one(
     image_path: Path | None = None
     try:
         image_path = future.result()
-        key = feature_file_key(store, bucket, family, job.image_id)
+        key = feature_file_key(store, bucket, family, job.image_id, job.suffix)
         written = process_job(client, bucket, image_path, job, key, extractor, workdir)
     except KeyboardInterrupt:
         raise
