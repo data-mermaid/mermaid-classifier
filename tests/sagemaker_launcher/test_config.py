@@ -150,7 +150,6 @@ class BuildOptionsTest(unittest.TestCase):
         )
         self.assertEqual(source.labels, "coralnet")
         self.assertEqual(source.groups_csv, str(tmp / "groups.csv"))
-        self.assertIsNone(dataset.taxonomy)
         # The CSVs the YAML names must reach DatasetOptions as resolved paths;
         # dropping them silently trains against every label.
         self.assertEqual(dataset.label_rollup_spec_csv, str(tmp / "rollups.csv"))
@@ -396,35 +395,12 @@ class DatasetPinsTest(unittest.TestCase):
             ),
         )
 
-    def test_a_mermaid_entry_without_a_taxonomy_pin_is_rejected(self):
-        base = yaml.safe_load(MINIMAL_YAML)
-        base["dataset"]["datasets"][0]["labels"] = "mermaid"
-        with self.assertRaisesRegex(ValidationError, "taxonomy"):
-            _load_dict(base)
-
-    def test_a_mermaid_entry_with_a_taxonomy_pin_builds_the_taxonomy_pin(self):
-        base = yaml.safe_load(MINIMAL_YAML)
-        base["dataset"]["datasets"][0]["labels"] = "mermaid"
-        base["dataset"]["taxonomy"] = {"version": "20261124-e6abfad", "manifest_sha256": "cd" * 32}
-        with TemporaryDirectory() as td:
-            path = _write(Path(td), yaml.dump(base))
-            config = TrainingRunConfig.from_yaml_path(path)
-            dataset, _training, _mlflow = config.build_options(config_dir=Path(td))
-        self.assertEqual(
-            dataset.taxonomy,
-            Pin(name="mermaid-benthic", version="20261124-e6abfad", manifest_sha256="cd" * 32),
-        )
-
     def test_two_entries_of_one_labels_kind_are_rejected_naming_kind_and_datasets(self):
         for kind, first, second in (
             ("mermaid", "mermaid-a", "mermaid-b"),
             ("coralnet", "coralnet-a", "coralnet-b"),
         ):
             base = yaml.safe_load(MINIMAL_YAML)
-            base["dataset"]["taxonomy"] = {
-                "version": "20261124-e6abfad",
-                "manifest_sha256": "cd" * 32,
-            }
             entry = base["dataset"]["datasets"][0]
             entry["labels"] = kind
             entry["name"] = first

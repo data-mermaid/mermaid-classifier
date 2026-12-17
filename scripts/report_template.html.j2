@@ -476,13 +476,6 @@
   </details>
   {% endif %}
 
-  {% if training.coralnet_label_mapping_csv %}
-  <details>
-    <summary>CoralNet Label Mapping</summary>
-    <div class="table-scroll">{{ training.coralnet_label_mapping_csv | safe }}</div>
-  </details>
-  {% endif %}
-
   {% if training.unmapped_labels_csv %}
   <details>
     <summary>Unmapped Labels</summary>

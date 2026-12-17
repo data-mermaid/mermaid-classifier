@@ -68,7 +68,7 @@ class LineageMismatchesTest(unittest.TestCase):
             self.assertIn("recorded None", line)
 
     def test_identical_lineages_have_no_mismatches(self):
-        lineage = {"datasets": [{"name": "a", "pin": "1"}], "taxonomy": "t"}
+        lineage = {"datasets": [{"name": "a", "pin": "1"}]}
         self.assertEqual(lineage_mismatches(lineage, dict(lineage)), [])
 
 

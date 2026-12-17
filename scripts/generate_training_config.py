@@ -882,8 +882,8 @@ def write_readme(
         min_support_block = ""
         if min_support_rows is not None:
             min_support_block = (
-                "\nThe support counts' provenance check covers the dataset, group,"
-                " taxonomy and project-lookup pins and the counts file itself. It does not"
+                "\nThe support counts' provenance check covers the dataset, group"
+                " and project-lookup pins and the counts file itself. It does not"
                 " verify the label-filter, rollup or excluded-images CSVs the counts were"
                 " made with: regenerate the counts after editing them.\n"
                 f"\nClasses rolled up by min support ({len(min_support_rows)}),"
@@ -1126,8 +1126,8 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
         type=Path,
         default=None,
         help=(
-            "training_config.yaml the generated config trains with. Its dataset, group,"
-            " taxonomy and project-lookup pins, and the counts file's sha256, must match"
+            "training_config.yaml the generated config trains with. Its dataset, group"
+            " and project-lookup pins, and the counts file's sha256, must match"
             " the support counts' provenance sidecar (only with --min-support-counts)."
             " The label-filter, rollup and excluded-images CSVs are not verified:"
             " regenerate the counts after editing them."

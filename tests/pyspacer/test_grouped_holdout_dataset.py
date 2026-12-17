@@ -14,7 +14,6 @@ import tempfile
 import unittest
 from pathlib import Path
 from typing import Any
-from unittest import mock
 
 import pandas as pd
 from segdata_spec.manifest import FeatureSetPin, Pin
@@ -30,25 +29,13 @@ from pyspacer.segdata_fixtures import (
     load_training_dataset,
     publish_dataset,
     publish_feature_set,
-    publish_taxonomy,
     write_project_lookup,
 )
 
 # CoralNet label 100 maps to ba-1; 200 to ba-2.
-CORALNET_MAPPING = [
-    {
-        "provider_id": str(label_id),
-        "provider_label": f"label {label_id}",
-        "benthic_attribute_id": ba,
-        "benthic_attribute_name": ba,
-        "growth_form_id": None,
-        "growth_form_name": None,
-    }
-    for label_id, ba in ((100, "ba-1"), (200, "ba-2"))
-]
-CORALNET_LABELS = [label_row(100), label_row(200)]
+CORALNET_LABELS = [label_row(100, "ba-1"), label_row(200, "ba-2")]
 # MERMAID label 1 is ba_a, 2 is ba_b, neither with a growth form.
-MERMAID_LABELS = [label_row(1, "ba_a", ""), label_row(2, "ba_b", "")]
+MERMAID_LABELS = [label_row(1, "ba_a"), label_row(2, "ba_b")]
 
 
 def _unsynced(pin: Pin, labels: str) -> PinnedDataset:
@@ -75,12 +62,11 @@ class _Harness(unittest.TestCase):
     def lookup(self, image_projects: list[tuple[str, str]]) -> str:
         return write_project_lookup(str(self.tmp / "lookup.parquet"), image_projects)
 
-    def publish_mermaid(self, points: list[tuple[str, int, int, int]]) -> tuple[Pin, Pin]:
+    def publish_mermaid(self, points: list[tuple[str, int, int, int]]) -> Pin:
         images = [Image(image_id, "mermaid") for image_id in dict.fromkeys(p[0] for p in points)]
-        pin = publish_dataset(
+        return publish_dataset(
             self.fake, "mermaid", images, points, MERMAID_LABELS, source_type="mermaid"
         )
-        return pin, publish_taxonomy(self.fake, {"gf-x": "X"})
 
     def load(self, options: DatasetOptions, **settings: Any) -> TrainingDataset:
         overrides = {
@@ -89,7 +75,7 @@ class _Harness(unittest.TestCase):
             "training_inputs_percent_missing_allowed": 0,
             **settings,
         }
-        dataset = load_training_dataset(self.fake, options, CORALNET_MAPPING, **overrides)
+        dataset = load_training_dataset(self.fake, options, **overrides)
         self.addCleanup(dataset.cleanup)
         return dataset
 
@@ -111,7 +97,7 @@ class MermaidProjectLookupTest(_Harness):
         lookup_allowed: int = 0,
         missing_allowed: int = 0,
     ):
-        pin, taxonomy = self.publish_mermaid([(i, 1, 1, 1) for i in mermaid_images])
+        pin = self.publish_mermaid([(i, 1, 1, 1) for i in mermaid_images])
         sources = [_unsynced(pin, "mermaid")]
         if coralnet_images:
             cn_points = [(image.image_id, 1, 1, 100) for image in coralnet_images]
@@ -121,18 +107,12 @@ class MermaidProjectLookupTest(_Harness):
             sources.append(_unsynced(cn_pin, "coralnet"))
         dataset = make_dataset(self)
         dataset.options = DatasetOptions(
-            datasets=sources, taxonomy=taxonomy, mermaid_project_lookup_uri=self.lookup(lookup)
+            datasets=sources, mermaid_project_lookup_uri=self.lookup(lookup)
         )
         dataset.groups = resolve_groups(dataset.options)
-        with (
-            override_settings(
-                mermaid_project_lookup_percent_unmatched_allowed=lookup_allowed,
-                training_inputs_percent_missing_allowed=missing_allowed,
-            ),
-            mock.patch(
-                "mermaid_classifier.common.benthic_attributes.CoralNetMermaidMapping._download_mapping",
-                return_value=CORALNET_MAPPING,
-            ),
+        with override_settings(
+            mermaid_project_lookup_percent_unmatched_allowed=lookup_allowed,
+            training_inputs_percent_missing_allowed=missing_allowed,
         ):
             dataset.read_datasets(self.fake)
         return dataset
@@ -147,7 +127,7 @@ class MermaidProjectLookupTest(_Harness):
         included_labels: tuple[str, ...] = (),
     ) -> TrainingDataset:
         """Run the filtered-annotations load, where the unmatched check lives."""
-        pin, taxonomy = self.publish_mermaid(points)
+        pin = self.publish_mermaid(points)
         excluded_csv = included_csv = None
         if excluded_images:
             excluded_csv = self.write(
@@ -159,7 +139,6 @@ class MermaidProjectLookupTest(_Harness):
             )
         options = DatasetOptions(
             datasets=[_unsynced(pin, "mermaid")],
-            taxonomy=taxonomy,
             mermaid_project_lookup_uri=self.lookup(lookup),
             excluded_images_csv=excluded_csv,
             included_labels_csv=included_csv,
@@ -167,7 +146,6 @@ class MermaidProjectLookupTest(_Harness):
         dataset = load_training_dataset(
             self.fake,
             options,
-            CORALNET_MAPPING,
             filtered_only=True,
             feature_cache_dir=str(self.tmp / "cache"),
             # None leaves the shipped default in place.
@@ -361,7 +339,7 @@ class HoldoutTaggingInitTest(_Harness):
             for image, project in self.IMAGES.items()
             for n in range(1, 6)
         ] + [("img_pA1", 1, 1, 1), ("img_pA2", 1, 1, 2)]
-        pin, taxonomy = self.publish_mermaid(points)
+        pin = self.publish_mermaid(points)
         holdout_csv = (
             None if holdout_csv_text is None else self.write("holdout.csv", holdout_csv_text)
         )
@@ -372,7 +350,6 @@ class HoldoutTaggingInitTest(_Harness):
             )
         options = DatasetOptions(
             datasets=[_source(self.fake, pin, list(self.IMAGES), labels="mermaid")],
-            taxonomy=taxonomy,
             feature_extractor_weights="s3://test-bucket/efficientnet.pt",
             mermaid_project_lookup_uri=self.lookup(list(self.IMAGES.items()))
             if with_lookup
@@ -446,20 +423,18 @@ class ReadTimeHashesTest(_Harness):
     """The lookup and holdout hashes describe the bytes read, not the files' later state."""
 
     def test_hashes_are_of_the_bytes_read_even_after_the_files_change(self):
-        pin, taxonomy = self.publish_mermaid([("m1", 1, 1, 1), ("m2", 1, 1, 1)])
+        pin = self.publish_mermaid([("m1", 1, 1, 1), ("m2", 1, 1, 1)])
         lookup = self.lookup([("m1", "P1"), ("m2", "P2")])
         lookup_sha256 = hashlib.sha256(Path(lookup).read_bytes()).hexdigest()
         holdout = self.write("holdout.csv", "site,group_id,fold\nmermaid,P1,test\n")
         options = DatasetOptions(
             datasets=[_unsynced(pin, "mermaid")],
-            taxonomy=taxonomy,
             mermaid_project_lookup_uri=lookup,
             holdout_groups_csv=holdout,
         )
         dataset = load_training_dataset(
             self.fake,
             options,
-            CORALNET_MAPPING,
             filtered_only=True,
             feature_cache_dir=str(self.tmp / "cache"),
         )

@@ -2,7 +2,7 @@
 
 Reads the config's annotations (read, rollup, filter, dedupe; no feature
 listing or download) and writes ``class_key, site, project_id, n``, plus a
-``<out stem>.provenance.json`` sidecar recording the dataset, group, taxonomy and
+``<out stem>.provenance.json`` sidecar recording the dataset, group and
 project-lookup pins counted and the CSV's sha256, which generate_training_config.py
 checks. The label-filter, rollup and excluded-images CSVs are not recorded. A group is
 a CoralNet source or a MERMAID project; a class key is ``<ba>::<gf>``, so an

@@ -31,14 +31,11 @@ from segdata_spec.manifest import (
     Pin,
     SourceInfo,
     Stats,
-    TaxonomyManifest,
     dump_manifest,
     manifest_sha256,
 )
 from segdata_spec.schema import (
-    BENTHIC_ATTRIBUTES_SCHEMA,
     FEATURE_INDEX_SCHEMA,
-    GROWTH_FORMS_SCHEMA,
     IMAGES_SCHEMA,
     LABEL_COUNTS_SCHEMA,
     LABELS_SCHEMA,
@@ -58,7 +55,6 @@ EXTRACTOR = {
     "class_path": "spacer.extractors.efficientnet.EfficientNetExtractor",
     "crop_size": 224,
     "feature_dim": 1280,
-    "weights_uri": "s3://test-bucket/efficientnet.pt",
     "weights_sha256": "0" * 64,
 }
 
@@ -136,16 +132,16 @@ class Image:
     attrs: dict[str, Any] | None = None
 
 
-def label_row(
-    label_id: int, ba_id: str | None = None, gf_name: str | None = None
-) -> dict[str, Any]:
-    """A labels.parquet row; ``ba_id`` None is an unmapped (CoralNet) label."""
+def label_row(label_id: int, ba_id: str | None = None, gf_id: str = "") -> dict[str, Any]:
+    """A labels.parquet row; ``ba_id`` None is an unmapped label, ``gf_id`` '' no growth form."""
+    mapped = ba_id is not None
     return {
         "label_id": label_id,
         "name": f"label {label_id}",
         "mermaid_benthic_attribute_id": ba_id,
-        "mermaid_benthic_attribute": None if ba_id is None else f"BA {ba_id}",
-        "mermaid_growth_form": gf_name,
+        "mermaid_benthic_attribute": f"BA {ba_id}" if mapped else None,
+        "mermaid_growth_form": (f"GF {gf_id}" if gf_id else "") if mapped else None,
+        "mermaid_growth_form_id": gf_id if mapped else None,
         "mapping_source": "identity",
     }
 
@@ -279,37 +275,6 @@ def publish_feature_set(
     return FeatureSetPin(dataset=pin, family=FAMILY, manifest_sha256=manifest_sha256(data))
 
 
-def publish_taxonomy(fake: FakeS3, growth_forms: Mapping[str, str]) -> Pin:
-    """Seed a mermaid-benthic taxonomy; ``growth_forms`` maps id to name."""
-    prefix = f"taxonomy/mermaid-benthic/{VERSION}/"
-    files = _seed_tables(
-        fake,
-        prefix,
-        {
-            "benthic_attributes.parquet": conform(
-                pa.table({"id": ["ba-x"], "name": ["X"], "parent_id": [None]}),
-                BENTHIC_ATTRIBUTES_SCHEMA,
-            ),
-            "growth_forms.parquet": conform(
-                pa.table({"id": list(growth_forms), "name": list(growth_forms.values())}),
-                GROWTH_FORMS_SCHEMA,
-            ),
-        },
-    )
-    manifest = TaxonomyManifest(
-        schema_version=1,
-        name="mermaid-benthic",
-        version=VERSION,
-        created_at=CREATED,
-        etl=ETL,
-        source=SourceInfo(type="test", uri="s3://src/", revision="r1"),
-        files=files,
-    )
-    data = dump_manifest(manifest)
-    fake.seed(prefix + "manifest.json", data)
-    return Pin(name="mermaid-benthic", version=VERSION, manifest_sha256=manifest_sha256(data))
-
-
 def write_project_lookup(path: str, image_projects: Sequence[tuple[str, str]]) -> str:
     """Write a MERMAID image -> project lookup parquet from (image_id, project_id) rows."""
     pq.write_table(
@@ -334,7 +299,6 @@ class _NameLibrary:
 def load_training_dataset(
     fake: FakeS3,
     options: Any,
-    coralnet_mapping: Sequence[Mapping[str, Any]],
     extractor: Mapping[str, Any] = EXTRACTOR,
     filtered_only: bool = False,
     **settings: Any,
@@ -343,9 +307,8 @@ def load_training_dataset(
 
     ``filtered_only`` runs TrainingDataset.filtered_annotations_only instead.
 
-    ``coralnet_mapping`` stands in for the MERMAID API's CoralNet label mapping,
-    ``extractor`` for the spec read off ``options.feature_extractor_weights``, and
-    ``settings`` overrides the pydantic settings for the duration of the load.
+    ``extractor`` stands in for the spec read off ``options.feature_extractor_weights``,
+    and ``settings`` overrides the pydantic settings for the duration of the load.
     """
     from support.settings import override_settings
 
@@ -354,14 +317,10 @@ def load_training_dataset(
 
     with (
         override_settings(**settings),
-        mock.patch(
-            "mermaid_classifier.common.benthic_attributes.CoralNetMermaidMapping._download_mapping",
-            return_value=list(coralnet_mapping),
-        ),
         mock.patch("mermaid_classifier.pyspacer.dataset.make_s3_client", return_value=fake),
         mock.patch(
             "mermaid_classifier.pyspacer.dataset.extractor_spec_from_weights",
-            return_value=ExtractorSpec.from_dict(dict(extractor)),
+            side_effect=lambda uri: ExtractorSpec.from_dict({**extractor, "weights_uri": uri}),
         ),
         mock.patch(
             "mermaid_classifier.pyspacer.dataset.get_benthic_attribute_library",

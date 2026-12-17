@@ -6,7 +6,7 @@
 # (mounted into the container as /opt/ml/input/data/config/training_config.yaml).
 # This file describes ONLY the launcher's job: block.
 #
-# Min-support run for draft PR #115. Same holdout as the coralnet-all-mermaid-coarse-grouped run.
+# The config dir's holdout was selected on its own pins, not the grouped run's.
 #
 # Submit with:
 #   uv run python scripts/launch_training.py \
@@ -23,7 +23,7 @@
 
 job:
   name_prefix: mermaid-classifier-coarse-minsupport
-  image: mermaid-classifier-jobs:training-latest
+  image: mermaid-classifier-jobs:training-fcb3810
   entrypoint: scripts/sagemaker_train_entrypoint.py
   instance_type: ml.c5.9xlarge
   volume_gb: 400
@@ -32,5 +32,5 @@ job:
     FEATURE_CACHE_DIR: /tmp/feature_cache
     SPACER_EXTRACTORS_CACHE_DIR: /tmp/spacer_extractors
   tags:
-    pr: "115"
-    branch: feat/min-support-labels
+    pr: "132"
+    branch: feat/segdata-spec-v0.5.0

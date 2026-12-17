@@ -129,11 +129,12 @@ If you bump sklearn, you must re-prove parity and update the pin + constant toge
 (`runner.py`). Flow: resolve one `ExtractorSpec` across every feature source
 (`resolve_extractor_spec`; sources that disagree stop the run, because a head
 fitted across two feature spaces is wrong in a way no later gate detects) →
-sync the pinned dataset tables and taxonomy from `mermaid-ic-datasets` (`segdata-spec`
-`sync_tables`; `config.datasets:` entries, `taxonomy:` pin) → select each dataset's
-`groups_csv` groups → map labels to MERMAID BA+GF (`labels: coralnet` through
-`CoralNetMermaidMapping`; `labels: mermaid` from BA ids plus growth-form names
-resolved via the taxonomy pin) → filter/rollup (`LabelFilter`, `LabelRollupSpec`,
+sync the pinned dataset tables from `mermaid-ic-datasets` (`segdata-spec`
+`sync_tables`; `config.datasets:` entries) → select each dataset's
+`groups_csv` groups → read each label's MERMAID BA+GF ids from the version's
+`labels.parquet` (`mermaid_benthic_attribute_id`, `mermaid_growth_form_id`; the CoralNet
+build froze the mapping into the version, and `labels: coralnet` points whose label
+is unmapped drop out) → filter/rollup (`LabelFilter`, `LabelRollupSpec`,
 `ImageExclusionFilter`, all `CsvSpec` subclasses in `label_specs.py`) →
 `sync_feature_set` the pinned feature sets into the run's feature cache (no bucket
 listing; threads = `settings.download_max_workers`); images a feature set does not
@@ -143,12 +144,10 @@ train/ref/val split via PySpacer's `preprocess_labels` → train via
 batched calibration + per-epoch MLflow callbacks; ref and train data are never
 both in memory) → log model, metrics, confusion matrices to MLflow. The
 `DatasetOptions` / `TrainingOptions` / `MLflowOptions` dataclasses live in
-`options.py`. Lineage (dataset, feature-set and taxonomy pins; group-selection sha256
-and count) goes to MLflow params (`dataset/<name>/...`, `taxonomy/<name>/...`), to
-`groups/<name>.csv` artifacts, and to `model.json` under `training_data`. For runs with
-any `labels: coralnet` dataset, lineage also holds `coralnet_label_mapping: {sha256, n}`, a
-fingerprint of the live CoralNet→MERMAID mapping the run used (`mapping_lineage` in
-`options.py`), logged to MLflow before training starts (`MLflowTrainingRunner.log_dataset_artifacts`).
+`options.py`. Lineage (dataset and feature-set pins; group-selection sha256
+and count) goes to MLflow params (`dataset/<name>/...`), to
+`groups/<name>.csv` artifacts, and to `model.json` under `training_data`, logged to
+MLflow before training starts (`MLflowTrainingRunner.log_dataset_artifacts`).
 Cross-cutting helpers (`section_profiling`,
 `download_features_parallel`) in `_pipeline_utils.py`.
 
@@ -271,7 +270,8 @@ break the resulting cycle — more machinery than the separation buys.
   manager or `addCleanup`, since an unrestored override leaks into every later
   test in the process); `support.dataset.NoInitDataset` bypasses the
   S3/API-hitting `TrainingDataset.__init__`;
-  `CoralNetMermaidMapping._download_mapping` is mocked. The suite makes no
+  `CoralNetMermaidMapping._download_mapping` is mocked in the config-generator
+  tests. The suite makes no
   outbound network connections; anything new that would must be stubbed.
 - **A training config must name its extractor.** `dataset.feature_extractor_weights`
   is required by `DatasetConfig`, so a typo or omission fails at config load rather

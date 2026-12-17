@@ -517,12 +517,9 @@ class MLflowTrainingRunner(TrainingRunner):
         """
         assert self.dataset is not None  # set by base TrainingRunner.run()
         groups = self.dataset.groups
-        # Set by read_datasets only when a coralnet dataset is present.
-        mapping = getattr(self.dataset.artifacts, "coralnet_label_mapping", None)
         training_data = training_data_lineage(
             self.dataset_options,
             groups,
-            mapping,
             lookup_sha256=self.dataset.mermaid_project_lookup_sha256,
             holdout_sha256=self.dataset.holdout_groups_sha256,
             holdout_n=len(self.dataset.holdout_groups.group_folds),
@@ -785,8 +782,7 @@ class MLflowTrainingRunner(TrainingRunner):
         self.log_dataframe(artifacts.bagf_counts, "bagf_counts")
 
         if self.dataset.coralnet_source_ids:
-            # These only apply if CoralNet data is included.
-            self.log_dataframe(artifacts.coralnet_label_mapping, "coralnet_label_mapping")
+            # Only CoralNet data has unmapped labels.
             self.log_dataframe(artifacts.unmapped_labels, "unmapped_labels")
 
         # Log extra annotations, if specified.

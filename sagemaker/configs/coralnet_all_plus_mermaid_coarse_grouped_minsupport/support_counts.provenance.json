@@ -1,36 +1,31 @@
 {
-  "counts_sha256": "931dd70e6e8ceee4cd61d43732f6490c471899ec295f6e9a662792e6c96b3869",
+  "counts_sha256": "bc5efc3799e23db5b032b3561e80f1592b75c6f14062b6421946eb75c7157c6e",
   "datasets": [
     {
       "features": {
         "family": "efficientnet-v1",
-        "manifest_sha256": "c557feffdeb3f89ec82270563b2942d0c4bbe7c976a3568cb92bb91dcfe9935e"
+        "manifest_sha256": "8436deca6eb0de15540ee5a5d5074b09461c1ccc2cc36c8877a304f22d27c7d2"
       },
       "groups": null,
       "labels": "coralnet",
-      "manifest_sha256": "b74e2a9fa32b340e117c0e6f2e0c6fcc64dc1d2df5011778ba0bde76e2568e8b",
-      "name": "coralnet-raw",
-      "version": "20261124-5ab21b3"
+      "manifest_sha256": "2971c70846f915b497f71e176852b109717c271a11e46d746a891a11b7928650",
+      "name": "coralnet",
+      "version": "20261210-78ff498"
     },
     {
       "features": {
         "family": "efficientnet-v1",
-        "manifest_sha256": "f3ca2077a54e4b811877425fd783a6fd14dbc7dd66671da886a9a5bbadc5ac97"
+        "manifest_sha256": "41ef4f5b9296e7b0235dac1ed339392af2e9e7a61a3e33c267ee5a340e83c380"
       },
       "groups": null,
       "labels": "mermaid",
-      "manifest_sha256": "f7a1495475bcf0feeedfe91230e376233a41a00d22c57209eac8142865b049a8",
+      "manifest_sha256": "8084314947cfcd5a69b3ddc5336d52955a8c1e6b4117012b37c1f4e7c763ac34",
       "name": "mermaid",
-      "version": "20261124-cfc389d"
+      "version": "20261209-281b8b4"
     }
   ],
   "mermaid_project_lookup": {
     "sha256": "4c243b530772810d260b0f584034618b66cd6aa850edc1f4367ed95a7820319c",
     "uri": "s3://dev-datamermaid-sm-sources/etl-outputs/mermaid/mermaid_image_projects_20261019.parquet"
-  },
-  "taxonomy": {
-    "manifest_sha256": "fc12b99c119b0151e6fb02ea7bb9870f423bd220764d5f47b57d2305fc3f6b43",
-    "name": "mermaid-benthic",
-    "version": "20261124-e6abfad"
   }
 }

@@ -92,9 +92,6 @@ class WeightingConfig(BaseModel):
 # A manifest pin is the hex sha256 of the published manifest.json bytes.
 Sha256Hex = Annotated[str, StringConstraints(pattern=r"^[0-9a-f]{64}$")]
 
-# The taxonomy every `labels: mermaid` entry resolves growth-form names against.
-TAXONOMY_NAME = "mermaid-benthic"
-
 
 class FeatureSetConfig(BaseModel):
     model_config = ConfigDict(extra="forbid")
@@ -130,21 +127,10 @@ class DatasetPinConfig(BaseModel):
         return None if self.groups_csv is None else base / self.groups_csv
 
 
-class TaxonomyPinConfig(BaseModel):
-    model_config = ConfigDict(extra="forbid")
-
-    version: Version
-    manifest_sha256: Sha256Hex
-
-    def pin(self) -> Pin:
-        return Pin(name=TAXONOMY_NAME, version=self.version, manifest_sha256=self.manifest_sha256)
-
-
 class DatasetConfig(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
     datasets: list[DatasetPinConfig] = Field(min_length=1)
-    taxonomy: TaxonomyPinConfig | None = None
     # Relative paths are resolved as siblings of the YAML file by
     # *_path() helpers. The launcher uploads the YAML and CSVs together
     # to the same S3 prefix so the same resolution works in the
@@ -193,10 +179,6 @@ class DatasetConfig(BaseModel):
                     "per-source reports key on the label kind, so two datasets of one "
                     "kind would merge"
                 )
-        if self.taxonomy is None and any(entry.labels == "mermaid" for entry in self.datasets):
-            raise ValueError(
-                "a `labels: mermaid` dataset needs a `taxonomy:` pin to resolve growth forms"
-            )
         self._check_mermaid_holdout_has_lookup(info)
         return self
 
@@ -364,7 +346,6 @@ class TrainingRunConfig(BaseModel):
 
         dataset_options = DatasetOptions(
             datasets=datasets,
-            taxonomy=None if d.taxonomy is None else d.taxonomy.pin(),
             feature_extractor_weights=d.feature_extractor_weights,
             drop_growthforms=d.drop_growthforms,
             label_rollup_spec_csv=_resolve(d.label_rollup_spec_csv_path(config_dir)),  # pyright: ignore[reportArgumentType]  # DatasetOptions accepts str|None

@@ -26,7 +26,6 @@ class _Options:
     holdout_fold: int | str
     included_labels_csv: str | None = None
     datasets: tuple[()] = ()
-    taxonomy: None = None
     mermaid_project_lookup_uri: None = None
 
 

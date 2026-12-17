@@ -69,7 +69,7 @@ class ExportTest(unittest.TestCase):
 
     def test_training_data_lands_in_model_json_as_given(self):
         model, X = make_calibrated_model()
-        training_data = {"datasets": [{"name": "coralnet-raw"}], "taxonomy": None}
+        training_data = {"datasets": [{"name": "coralnet-raw"}]}
         with tempfile.TemporaryDirectory() as d:
             export_artifact(
                 model,
