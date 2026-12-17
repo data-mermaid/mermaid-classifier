@@ -457,7 +457,8 @@ def main() -> None:
     hold_src = read("holdout_sources").sort_values("points", ascending=False)
     train_src = read("training_sources").sort_values("training_points", ascending=False)
     ts = read("training_summary")
-    tl = read("training_labels")
+    # An empty includes cell means no finer label rolls up into this one.
+    tl = pd.read_csv(DATA / "training_labels.csv", keep_default_na=False)
     cal_bins = read("calibration_bins")
     cal_sum = read("calibration_summary")
     cov = read("coverage")
