@@ -1,0 +1,81 @@
+label,top_level,available_points,training_points,coralnet_points,mermaid_points,coralnet_sources,mermaid_projects,includes
+Bare substrate,Bare substrate,305980,235000,212934,22066,205,31,
+Rock,Bare substrate,314092,235000,229313,5687,352,23,
+Crustose coralline algae,Crustose coralline algae,1305004,235000,213605,21395,497,40,Neogoniolithon; Peyssonnelid algae
+Cyanobacteria,Cyanobacteria,142310,142310,137471,4839,129,23,Lyngbya; Microbial mats
+Acanthastrea,Hard coral,1685,1685,1628,57,66,5,
+Acropora,Hard coral,461183,235000,222983,12017,259,38,Acropora (Arborescent); Acropora (Branching); Acropora (Corymbose); Acropora (Digitate); Acropora (Encrusting); Acropora (Plates or tables); Acropora (Submassive); Acropora abrotanoides; Acropora cervicornis; Acropora cytherea; Acropora humilis; Acropora muricata; Acropora palmata; Acropora prolifera
+Agariciidae,Hard coral,12591,12591,12587,4,74,3,Agaricia; Agaricia agaricites; Agaricia fragilis; Agaricia grahamae; Agaricia humilis; Agaricia lamarcki; Agaricia tenuifolia; Coeloseris; Helioseris cucullata
+Astrea,Hard coral,2846,2846,2845,1,32,1,
+Astreopora,Hard coral,20757,20757,20559,198,98,14,
+Astrocoeniidae,Hard coral,1279,1279,1278,1,66,1,Stephanocoenia intersepta; Stylocoeniella
+Colpophyllia,Hard coral,8160,8160,8160,0,125,0,Colpophyllia natans
+Coscinaraea,Hard coral,1033,1033,1026,7,62,2,
+Cyphastrea,Hard coral,9026,9026,9006,20,108,3,Cyphastrea ocellina
+Diploastrea,Hard coral,7076,7076,7003,73,78,10,
+Dipsastraea,Hard coral,9135,9135,8924,211,47,14,
+Echinophyllia,Hard coral,2838,2838,2789,49,81,4,
+Echinopora,Hard coral,19408,19408,18498,910,99,20,Echinopora (Encrusting)
+Euphyllia,Hard coral,109,109,86,23,10,2,
+Favia,Hard coral,24366,24366,24231,135,93,8,Favia fragum
+Favites,Hard coral,23014,23014,22699,315,113,13,
+Fungia,Hard coral,10851,10851,10667,184,165,7,
+Fungiidae,Hard coral,850,850,770,80,78,6,Ctenactis; Cycloseris; Halomitra; Lithophyllon; Lobactis scutaria; Podabacia; Polyphyllia; Sandalolitha
+Galaxea,Hard coral,12940,12940,12584,356,99,19,Galaxea fascicularis
+Gardineroseris,Hard coral,1924,1924,1921,3,61,1,Gardineroseris planulata
+Goniastrea,Hard coral,37154,37154,36676,478,111,14,Goniastrea stelligera
+Goniopora,Hard coral,6262,6262,5371,891,68,12,
+Hard coral,Hard coral,525905,235000,216382,18618,531,36,Acroporidae (Branching); Alveopora; Blastomussa; Caulastraea; Faviidae; Hard coral (Branching); Hard coral (Columnar); Hard coral (Corymbose); Hard coral (Digitate); Hard coral (Encrusting); Hard coral (Foliose); Hard coral (Massive); Hard coral (Mushroom coral); Hard coral (Plates or tables); Hard coral (Submassive); Manicina areolata; Mussa angulosa; Oulastrea; Oulophyllia; Oxypora; Physogyra; Plerogyra; Pocilloporidae; Poritidae (Massive); Pseudosiderastrea; Scleractinia; Scolymia; Scolymia lacera; Solenastrea bournoni; Solenastrea hyades; Stylaster
+Herpolitha,Hard coral,580,580,556,24,50,3,
+Hydnophora,Hard coral,9535,9535,9518,17,91,3,
+Isopora,Hard coral,51341,51341,49170,2171,83,6,Isopora (Submassive)
+Leptastrea,Hard coral,20650,20650,20581,69,123,15,Leptastrea purpurea; Leptastrea transversa
+Leptoria,Hard coral,8097,8097,8097,0,82,0,
+Leptoseris,Hard coral,2826,2826,2825,1,89,1,
+Lobophyllia,Hard coral,6524,6524,6402,122,95,11,
+Madracis,Hard coral,28343,28343,28340,3,35,1,Madracis auretenra; Madracis decactis; Madracis myriaster; Madracis pharensis; Madracis senaria
+Meandrinidae,Hard coral,2501,2501,2486,15,29,5,Dendrogyra cylindrus; Dichocoenia; Dichocoenia stokesii; Eusmilia fastigiata; Meandrina meandrites
+Merulina,Hard coral,5545,5545,5534,11,86,4,
+Millepora,Hard coral,43505,43505,41380,2125,178,19,Millepora alcicornis; Millepora complanata; Millepora squarrosa
+Montastraea,Hard coral,24634,24634,24621,13,193,2,Montastraea cavernosa
+Montipora,Hard coral,284062,235000,232689,2311,215,29,Montipora (Branching); Montipora (Encrusting); Montipora (Foliose); Montipora capitata; Montipora flabellata; Montipora patula
+Mussidae,Hard coral,8222,8222,8139,83,86,3,Diploria; Diploria labyrinthiformis; Isophyllia rigida; Isophyllia sinuosa; Mycetophyllia; Mycetophyllia ferox; Mycetophyllia lamarckiana; Pseudodiploria clivosa; Pseudodiploria strigosa
+Mycedium,Hard coral,3723,3723,3722,1,63,1,
+Oculinidae,Hard coral,27434,27434,27419,15,140,2,Orbicella; Orbicella annularis; Orbicella faveolata; Orbicella franksi
+Pachyseris,Hard coral,9996,9996,9966,30,88,3,
+Pavona,Hard coral,44624,44624,44187,437,161,16,Pavona (Encrusting); Pavona (Foliose); Pavona (Massive); Pavona cactus; Pavona decussata; Pavona duerdeni; Pavona maldivensis; Pavona varians
+Pectinia,Hard coral,1397,1397,1391,6,44,3,
+Platygyra,Hard coral,16048,16048,15351,697,104,24,Platygyra daedalea
+Plesiastrea,Hard coral,606,606,603,3,24,3,Plesiastrea versipora
+Pocillopora,Hard coral,172661,172661,169976,2685,236,22,Pocillopora (Branching); Pocillopora damicornis; Pocillopora grandis; Pocillopora meandrina; Pocillopora verrucosa
+Porites,Hard coral,386856,235000,229611,5389,199,24,Porites (Encrusting); Porites (Foliose); Porites branneri; Porites rus
+Porites (Branching),Hard coral,167401,167401,163239,4162,166,17,Porites compressa; Porites cylindrica; Porites divaricata; Porites furcata; Porites porites
+Porites (Massive),Hard coral,487264,235000,222632,12368,247,26,Porites astreoides; Porites brighami; Porites evermanni; Porites lobata; Porites lutea; Porites monticulosa; Porites superfusa
+Psammocora,Hard coral,5663,5663,5611,52,83,9,Psammocora nierstraszi; Psammocora profundacella; Psammocora stellata
+Seriatopora,Hard coral,8829,8829,8695,134,79,9,
+Siderastrea,Hard coral,11292,11292,11279,13,152,4,Siderastrea radians; Siderastrea siderea
+Stylophora,Hard coral,18192,18192,18068,124,98,16,
+Symphyllia,Hard coral,2666,2666,2456,210,80,3,
+Tubastraea,Hard coral,467,467,415,52,24,1,Tubastraea coccinea
+Tubipora,Hard coral,546,546,447,99,17,2,Tubipora musica
+Turbinaria-coral,Hard coral,9737,9737,9477,260,76,12,
+Dictyota,Macroalgae,98772,98772,98618,154,134,2,
+Halimeda,Macroalgae,253856,235000,234694,306,163,11,Halimeda copiosa; Halimeda discoidea; Halimeda opuntia
+Lobophora,Macroalgae,54802,54802,54510,292,91,2,Lobophora variegata
+Macroalgae,Macroalgae,839522,235000,213754,21246,685,39,Acanthophora spicifera; Acetabularia; Amansia; Amphiroa; Asparagopsis; Asparagopsis taxiformis; Avrainvillea; Caulerpa; Caulerpa racemosa; Chlorodesmis; Chlorophyta; Chrysocystis fragilis; Cladophora; Codium; Colpomenia; Corallina; Corallina officinalis; Corallinaceae; Coralline algae (Branching); Dictyopteris; Dictyosphaeria; Dictyotaceae; Ecklonia; Galaxaura; Galaxaura rugosa; Gracilaria salicornia; Halymenia; Hypnea; Hypnea musciformis; Jania; Laminariaceae; Laurencia; Liagora; Macroalgae (Branching); Macroalgae (Encrusting); Macroalgae (Foliose); Microdictyon; Neomeris; Penicillus; Peyssonnelia; Phaeophyceae; Phaeophyceae (Encrusting); Ramicrusta; Rhipilia; Rhipocephalus; Rhodophyta; Spyridia filamentosa; Stypopodium; Tydemania; Udotea; Ulva; Valonia; Ventricaria; Wrangelia
+Padina,Macroalgae,66052,66052,65906,146,90,4,Padina boergesenii
+Sargassum,Macroalgae,25268,25268,17568,7700,47,3,Sargassum fluitans; Sargassum hystrix
+Turbinaria-algae,Macroalgae,6106,6106,5698,408,63,1,
+Anemone,Other invertebrates,4136,4136,4001,135,58,8,
+Sea urchin,Other invertebrates,6344,6344,6318,26,117,5,Diadema antillarum
+Sponge,Other invertebrates,162212,162212,159543,2669,463,28,Agelas; Aplysina; Aplysina fistularis; Aplysinidae; Chondrilla; Cliona; Dysidea; Ircinia; Niphates; Niphates erecta; Porifera; Sponge (Arborescent); Sponge (Branching); Sponge (Encrusting); Sponge (Massive)
+Tridacna giant clam,Other invertebrates,831,831,822,9,37,5,
+Zoanthid,Other invertebrates,10455,10455,10341,114,113,6,
+Rubble,Rubble,329027,235000,199884,35116,371,42,
+Sand,Sand,1889885,235000,219405,15595,700,45,
+Silt,Sand,21806,21806,21776,30,40,4,
+Seagrass,Seagrass,276617,235000,234592,408,139,12,Enhalus acoroides; Halodule uninervis; Halodule wrightii; Halophila; Halophila ovalis; Halophila stipulacea; Syringodium; Syringodium filiforme; Thalassia; Thalassia testudinum; Zostera
+Gorgonian,Soft coral,40012,40012,39992,20,85,3,Gorgonian (Branching); Pseudopterogorgia; Pterogorgia; Pterogorgiidae
+Heliopora,Soft coral,14886,14886,14326,560,64,10,Heliopora coerulea
+Soft coral,Soft coral,199740,199740,177170,22570,384,41,Alcyonacea; Bleached soft coral; Briareum; Cladiella; Erythropodium; Erythropodium caribaeorum; Eunicea; Gorgonia; Gorgonia ventalina; Hydrocoral; Lobophytum; Muricea; Nephtheidae; Octocorallia; Plexaura; Pseudoplexaura; Sarcophyton; Sinularia; Soft coral (Branching); Xenia
+Turf algae,Turf algae,5076909,235000,222031,12969,606,34,

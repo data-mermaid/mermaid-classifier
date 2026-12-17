@@ -180,3 +180,6 @@ region_probe/
 
 # Region evaluation reports (scripts/evaluate_region_probe.py --out-dir)
 /region_eval/
+
+# Built V1 results page (pages/v1/build.py)
+pages/v1/_site/

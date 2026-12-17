@@ -1,0 +1,441 @@
+site,model,true,predicted,share
+coralnet,v1,Macroalgae,Macroalgae,0.506412
+coralnet,v1,Macroalgae,Turf algae,0.140124
+coralnet,v1,Macroalgae,Soft coral,0.017731
+coralnet,v1,Macroalgae,Cyanobacteria,0.024994
+coralnet,v1,Macroalgae,Hard coral,0.067180
+coralnet,v1,Macroalgae,Other invertebrates,0.031093
+coralnet,v1,Macroalgae,Seagrass,0.013221
+coralnet,v1,Macroalgae,Sand,0.012692
+coralnet,v1,Macroalgae,Bare substrate,0.070336
+coralnet,v1,Macroalgae,Rubble,0.055102
+coralnet,v1,Macroalgae,Crustose coralline algae,0.061116
+coralnet,v1,Turf algae,Macroalgae,0.170690
+coralnet,v1,Turf algae,Turf algae,0.362802
+coralnet,v1,Turf algae,Soft coral,0.015301
+coralnet,v1,Turf algae,Cyanobacteria,0.023461
+coralnet,v1,Turf algae,Hard coral,0.071744
+coralnet,v1,Turf algae,Other invertebrates,0.014621
+coralnet,v1,Turf algae,Seagrass,0.005780
+coralnet,v1,Turf algae,Sand,0.056443
+coralnet,v1,Turf algae,Bare substrate,0.096226
+coralnet,v1,Turf algae,Rubble,0.092486
+coralnet,v1,Turf algae,Crustose coralline algae,0.090445
+coralnet,v1,Soft coral,Macroalgae,0.024202
+coralnet,v1,Soft coral,Turf algae,0.011905
+coralnet,v1,Soft coral,Soft coral,0.786838
+coralnet,v1,Soft coral,Cyanobacteria,0.004002
+coralnet,v1,Soft coral,Hard coral,0.123248
+coralnet,v1,Soft coral,Other invertebrates,0.015415
+coralnet,v1,Soft coral,Seagrass,0.006910
+coralnet,v1,Soft coral,Sand,0.005111
+coralnet,v1,Soft coral,Bare substrate,0.008658
+coralnet,v1,Soft coral,Rubble,0.007753
+coralnet,v1,Soft coral,Crustose coralline algae,0.005958
+coralnet,v1,Cyanobacteria,Macroalgae,0.140768
+coralnet,v1,Cyanobacteria,Turf algae,0.123087
+coralnet,v1,Cyanobacteria,Soft coral,0.020401
+coralnet,v1,Cyanobacteria,Cyanobacteria,0.412445
+coralnet,v1,Cyanobacteria,Hard coral,0.070724
+coralnet,v1,Cyanobacteria,Other invertebrates,0.045563
+coralnet,v1,Cyanobacteria,Seagrass,0.004760
+coralnet,v1,Cyanobacteria,Sand,0.020741
+coralnet,v1,Cyanobacteria,Bare substrate,0.048963
+coralnet,v1,Cyanobacteria,Rubble,0.015641
+coralnet,v1,Cyanobacteria,Crustose coralline algae,0.096906
+coralnet,v1,Hard coral,Macroalgae,0.013619
+coralnet,v1,Hard coral,Turf algae,0.006572
+coralnet,v1,Hard coral,Soft coral,0.016032
+coralnet,v1,Hard coral,Cyanobacteria,0.001210
+coralnet,v1,Hard coral,Hard coral,0.935200
+coralnet,v1,Hard coral,Other invertebrates,0.006875
+coralnet,v1,Hard coral,Seagrass,0.000459
+coralnet,v1,Hard coral,Sand,0.001933
+coralnet,v1,Hard coral,Bare substrate,0.006557
+coralnet,v1,Hard coral,Rubble,0.005839
+coralnet,v1,Hard coral,Crustose coralline algae,0.005705
+coralnet,v1,Other invertebrates,Macroalgae,0.092494
+coralnet,v1,Other invertebrates,Turf algae,0.038101
+coralnet,v1,Other invertebrates,Soft coral,0.040160
+coralnet,v1,Other invertebrates,Cyanobacteria,0.032338
+coralnet,v1,Other invertebrates,Hard coral,0.159377
+coralnet,v1,Other invertebrates,Other invertebrates,0.501339
+coralnet,v1,Other invertebrates,Seagrass,0.005443
+coralnet,v1,Other invertebrates,Sand,0.008378
+coralnet,v1,Other invertebrates,Bare substrate,0.028559
+coralnet,v1,Other invertebrates,Rubble,0.025724
+coralnet,v1,Other invertebrates,Crustose coralline algae,0.068087
+coralnet,v1,Seagrass,Macroalgae,0.216468
+coralnet,v1,Seagrass,Turf algae,0.024590
+coralnet,v1,Seagrass,Soft coral,0.012668
+coralnet,v1,Seagrass,Cyanobacteria,0.001490
+coralnet,v1,Seagrass,Hard coral,0.012295
+coralnet,v1,Seagrass,Other invertebrates,0.003726
+coralnet,v1,Seagrass,Seagrass,0.406110
+coralnet,v1,Seagrass,Sand,0.168405
+coralnet,v1,Seagrass,Bare substrate,0.069300
+coralnet,v1,Seagrass,Rubble,0.082340
+coralnet,v1,Seagrass,Crustose coralline algae,0.002608
+coralnet,v1,Sand,Macroalgae,0.026793
+coralnet,v1,Sand,Turf algae,0.064571
+coralnet,v1,Sand,Soft coral,0.011433
+coralnet,v1,Sand,Cyanobacteria,0.006583
+coralnet,v1,Sand,Hard coral,0.024363
+coralnet,v1,Sand,Other invertebrates,0.009374
+coralnet,v1,Sand,Seagrass,0.023213
+coralnet,v1,Sand,Sand,0.661414
+coralnet,v1,Sand,Bare substrate,0.086118
+coralnet,v1,Sand,Rubble,0.070528
+coralnet,v1,Sand,Crustose coralline algae,0.015610
+coralnet,v1,Bare substrate,Macroalgae,0.080108
+coralnet,v1,Bare substrate,Turf algae,0.196018
+coralnet,v1,Bare substrate,Soft coral,0.005397
+coralnet,v1,Bare substrate,Cyanobacteria,0.009465
+coralnet,v1,Bare substrate,Hard coral,0.055483
+coralnet,v1,Bare substrate,Other invertebrates,0.009081
+coralnet,v1,Bare substrate,Seagrass,0.002096
+coralnet,v1,Bare substrate,Sand,0.145196
+coralnet,v1,Bare substrate,Bare substrate,0.259885
+coralnet,v1,Bare substrate,Rubble,0.143086
+coralnet,v1,Bare substrate,Crustose coralline algae,0.094185
+coralnet,v1,Rubble,Macroalgae,0.040585
+coralnet,v1,Rubble,Turf algae,0.099086
+coralnet,v1,Rubble,Soft coral,0.010969
+coralnet,v1,Rubble,Cyanobacteria,0.010238
+coralnet,v1,Rubble,Hard coral,0.072395
+coralnet,v1,Rubble,Other invertebrates,0.005850
+coralnet,v1,Rubble,Seagrass,0.006216
+coralnet,v1,Rubble,Sand,0.061792
+coralnet,v1,Rubble,Bare substrate,0.068739
+coralnet,v1,Rubble,Rubble,0.543693
+coralnet,v1,Rubble,Crustose coralline algae,0.080439
+coralnet,v1,Crustose coralline algae,Macroalgae,0.059685
+coralnet,v1,Crustose coralline algae,Turf algae,0.107219
+coralnet,v1,Crustose coralline algae,Soft coral,0.005718
+coralnet,v1,Crustose coralline algae,Cyanobacteria,0.038242
+coralnet,v1,Crustose coralline algae,Hard coral,0.087205
+coralnet,v1,Crustose coralline algae,Other invertebrates,0.020372
+coralnet,v1,Crustose coralline algae,Seagrass,0.000357
+coralnet,v1,Crustose coralline algae,Sand,0.011437
+coralnet,v1,Crustose coralline algae,Bare substrate,0.103288
+coralnet,v1,Crustose coralline algae,Rubble,0.046104
+coralnet,v1,Crustose coralline algae,Crustose coralline algae,0.520372
+coralnet,beta,Macroalgae,Macroalgae,0.588711
+coralnet,beta,Macroalgae,Turf algae,0.043169
+coralnet,beta,Macroalgae,Soft coral,0.014117
+coralnet,beta,Macroalgae,Cyanobacteria,0.053519
+coralnet,beta,Macroalgae,Hard coral,0.054107
+coralnet,beta,Macroalgae,Seagrass,0.004309
+coralnet,beta,Macroalgae,No V1 equivalent,0.000088
+coralnet,beta,Macroalgae,Sand,0.018760
+coralnet,beta,Macroalgae,Bare substrate,0.022352
+coralnet,beta,Macroalgae,Rubble,0.033171
+coralnet,beta,Macroalgae,Crustose coralline algae,0.167696
+coralnet,beta,Turf algae,Macroalgae,0.324719
+coralnet,beta,Turf algae,Turf algae,0.130908
+coralnet,beta,Turf algae,Soft coral,0.010881
+coralnet,beta,Turf algae,Cyanobacteria,0.047603
+coralnet,beta,Turf algae,Hard coral,0.043863
+coralnet,beta,Turf algae,Seagrass,0.001020
+coralnet,beta,Turf algae,No V1 equivalent,0.000340
+coralnet,beta,Turf algae,Sand,0.074124
+coralnet,beta,Turf algae,Bare substrate,0.041142
+coralnet,beta,Turf algae,Rubble,0.075825
+coralnet,beta,Turf algae,Crustose coralline algae,0.249575
+coralnet,beta,Soft coral,Macroalgae,0.097333
+coralnet,beta,Soft coral,Turf algae,0.003710
+coralnet,beta,Soft coral,Soft coral,0.429750
+coralnet,beta,Soft coral,Cyanobacteria,0.015502
+coralnet,beta,Soft coral,Hard coral,0.327834
+coralnet,beta,Soft coral,Seagrass,0.004466
+coralnet,beta,Soft coral,No V1 equivalent,0.001947
+coralnet,beta,Soft coral,Sand,0.007247
+coralnet,beta,Soft coral,Bare substrate,0.012539
+coralnet,beta,Soft coral,Rubble,0.007824
+coralnet,beta,Soft coral,Crustose coralline algae,0.091850
+coralnet,beta,Cyanobacteria,Macroalgae,0.224073
+coralnet,beta,Cyanobacteria,Turf algae,0.030602
+coralnet,beta,Cyanobacteria,Soft coral,0.016661
+coralnet,beta,Cyanobacteria,Cyanobacteria,0.389663
+coralnet,beta,Cyanobacteria,Hard coral,0.069024
+coralnet,beta,Cyanobacteria,Seagrass,0.001020
+coralnet,beta,Cyanobacteria,No V1 equivalent,0.000340
+coralnet,beta,Cyanobacteria,Sand,0.016321
+coralnet,beta,Cyanobacteria,Bare substrate,0.011901
+coralnet,beta,Cyanobacteria,Rubble,0.026182
+coralnet,beta,Cyanobacteria,Crustose coralline algae,0.214213
+coralnet,beta,Hard coral,Macroalgae,0.065090
+coralnet,beta,Hard coral,Turf algae,0.002447
+coralnet,beta,Hard coral,Soft coral,0.035495
+coralnet,beta,Hard coral,Cyanobacteria,0.005050
+coralnet,beta,Hard coral,Hard coral,0.773627
+coralnet,beta,Hard coral,Seagrass,0.001446
+coralnet,beta,Hard coral,No V1 equivalent,0.000544
+coralnet,beta,Hard coral,Sand,0.002409
+coralnet,beta,Hard coral,Bare substrate,0.015472
+coralnet,beta,Hard coral,Rubble,0.009413
+coralnet,beta,Hard coral,Crustose coralline algae,0.089008
+coralnet,beta,Other invertebrates,Macroalgae,0.204062
+coralnet,beta,Other invertebrates,Turf algae,0.013617
+coralnet,beta,Other invertebrates,Soft coral,0.035765
+coralnet,beta,Other invertebrates,Cyanobacteria,0.128910
+coralnet,beta,Other invertebrates,Hard coral,0.207794
+coralnet,beta,Other invertebrates,Seagrass,0.004356
+coralnet,beta,Other invertebrates,No V1 equivalent,0.000601
+coralnet,beta,Other invertebrates,Sand,0.006579
+coralnet,beta,Other invertebrates,Bare substrate,0.029444
+coralnet,beta,Other invertebrates,Rubble,0.019375
+coralnet,beta,Other invertebrates,Crustose coralline algae,0.349497
+coralnet,beta,Seagrass,Macroalgae,0.474292
+coralnet,beta,Seagrass,Turf algae,0.012668
+coralnet,beta,Seagrass,Soft coral,0.015276
+coralnet,beta,Seagrass,Cyanobacteria,0.008942
+coralnet,beta,Seagrass,Hard coral,0.041729
+coralnet,beta,Seagrass,Seagrass,0.144188
+coralnet,beta,Seagrass,Sand,0.189270
+coralnet,beta,Seagrass,Bare substrate,0.011923
+coralnet,beta,Seagrass,Rubble,0.077496
+coralnet,beta,Seagrass,Crustose coralline algae,0.024218
+coralnet,beta,Sand,Macroalgae,0.063874
+coralnet,beta,Sand,Turf algae,0.059004
+coralnet,beta,Sand,Soft coral,0.006236
+coralnet,beta,Sand,Cyanobacteria,0.019402
+coralnet,beta,Sand,Hard coral,0.025705
+coralnet,beta,Sand,Seagrass,0.004158
+coralnet,beta,Sand,No V1 equivalent,0.000712
+coralnet,beta,Sand,Sand,0.582344
+coralnet,beta,Sand,Bare substrate,0.068290
+coralnet,beta,Sand,Rubble,0.106801
+coralnet,beta,Sand,Crustose coralline algae,0.063474
+coralnet,beta,Bare substrate,Macroalgae,0.164649
+coralnet,beta,Bare substrate,Turf algae,0.082426
+coralnet,beta,Bare substrate,Soft coral,0.005623
+coralnet,beta,Bare substrate,Cyanobacteria,0.043209
+coralnet,beta,Bare substrate,Hard coral,0.068706
+coralnet,beta,Bare substrate,Seagrass,0.000803
+coralnet,beta,Bare substrate,No V1 equivalent,0.001816
+coralnet,beta,Bare substrate,Sand,0.171883
+coralnet,beta,Bare substrate,Bare substrate,0.054849
+coralnet,beta,Bare substrate,Rubble,0.124577
+coralnet,beta,Bare substrate,Crustose coralline algae,0.281459
+coralnet,beta,Rubble,Macroalgae,0.086289
+coralnet,beta,Rubble,Turf algae,0.085558
+coralnet,beta,Rubble,Soft coral,0.010969
+coralnet,beta,Rubble,Cyanobacteria,0.019744
+coralnet,beta,Rubble,Hard coral,0.040585
+coralnet,beta,Rubble,Seagrass,0.005119
+coralnet,beta,Rubble,Sand,0.055210
+coralnet,beta,Rubble,Bare substrate,0.053748
+coralnet,beta,Rubble,Rubble,0.340402
+coralnet,beta,Rubble,Crustose coralline algae,0.302377
+coralnet,beta,Crustose coralline algae,Macroalgae,0.073267
+coralnet,beta,Crustose coralline algae,Turf algae,0.010365
+coralnet,beta,Crustose coralline algae,Soft coral,0.001787
+coralnet,beta,Crustose coralline algae,Cyanobacteria,0.032881
+coralnet,beta,Crustose coralline algae,Hard coral,0.028234
+coralnet,beta,Crustose coralline algae,Seagrass,0.000357
+coralnet,beta,Crustose coralline algae,No V1 equivalent,0.000357
+coralnet,beta,Crustose coralline algae,Sand,0.008220
+coralnet,beta,Crustose coralline algae,Bare substrate,0.013224
+coralnet,beta,Crustose coralline algae,Rubble,0.033238
+coralnet,beta,Crustose coralline algae,Crustose coralline algae,0.798070
+mermaid,v1,Macroalgae,Macroalgae,0.549789
+mermaid,v1,Macroalgae,Turf algae,0.071945
+mermaid,v1,Macroalgae,Soft coral,0.023087
+mermaid,v1,Macroalgae,Cyanobacteria,0.008357
+mermaid,v1,Macroalgae,Hard coral,0.031177
+mermaid,v1,Macroalgae,Other invertebrates,0.012904
+mermaid,v1,Macroalgae,Seagrass,0.019446
+mermaid,v1,Macroalgae,Sand,0.029404
+mermaid,v1,Macroalgae,Bare substrate,0.179386
+mermaid,v1,Macroalgae,Rubble,0.051929
+mermaid,v1,Macroalgae,Crustose coralline algae,0.022577
+mermaid,v1,Turf algae,Macroalgae,0.220339
+mermaid,v1,Turf algae,Turf algae,0.203390
+mermaid,v1,Turf algae,Soft coral,0.016949
+mermaid,v1,Turf algae,Hard coral,0.084746
+mermaid,v1,Turf algae,Sand,0.016949
+mermaid,v1,Turf algae,Bare substrate,0.355932
+mermaid,v1,Turf algae,Rubble,0.067797
+mermaid,v1,Turf algae,Crustose coralline algae,0.033898
+mermaid,v1,Soft coral,Macroalgae,0.083399
+mermaid,v1,Soft coral,Turf algae,0.027800
+mermaid,v1,Soft coral,Soft coral,0.397314
+mermaid,v1,Soft coral,Hard coral,0.250115
+mermaid,v1,Soft coral,Other invertebrates,0.027800
+mermaid,v1,Soft coral,Bare substrate,0.064072
+mermaid,v1,Soft coral,Rubble,0.042714
+mermaid,v1,Soft coral,Crustose coralline algae,0.106786
+mermaid,v1,Cyanobacteria,Macroalgae,0.271186
+mermaid,v1,Cyanobacteria,Turf algae,0.220339
+mermaid,v1,Cyanobacteria,Soft coral,0.050847
+mermaid,v1,Cyanobacteria,Cyanobacteria,0.169492
+mermaid,v1,Cyanobacteria,Hard coral,0.067797
+mermaid,v1,Cyanobacteria,Other invertebrates,0.016949
+mermaid,v1,Cyanobacteria,Bare substrate,0.135593
+mermaid,v1,Cyanobacteria,Crustose coralline algae,0.067797
+mermaid,v1,Hard coral,Macroalgae,0.026824
+mermaid,v1,Hard coral,Turf algae,0.035287
+mermaid,v1,Hard coral,Soft coral,0.103990
+mermaid,v1,Hard coral,Cyanobacteria,0.006358
+mermaid,v1,Hard coral,Hard coral,0.595612
+mermaid,v1,Hard coral,Other invertebrates,0.008117
+mermaid,v1,Hard coral,Sand,0.024817
+mermaid,v1,Hard coral,Bare substrate,0.123660
+mermaid,v1,Hard coral,Rubble,0.026662
+mermaid,v1,Hard coral,Crustose coralline algae,0.048673
+mermaid,v1,Other invertebrates,Macroalgae,0.137156
+mermaid,v1,Other invertebrates,Turf algae,0.008487
+mermaid,v1,Other invertebrates,Soft coral,0.019791
+mermaid,v1,Other invertebrates,Cyanobacteria,0.008487
+mermaid,v1,Other invertebrates,Hard coral,0.202646
+mermaid,v1,Other invertebrates,Other invertebrates,0.156979
+mermaid,v1,Other invertebrates,Seagrass,0.002818
+mermaid,v1,Other invertebrates,Bare substrate,0.148429
+mermaid,v1,Other invertebrates,Rubble,0.068530
+mermaid,v1,Other invertebrates,Crustose coralline algae,0.246678
+mermaid,v1,Seagrass,Macroalgae,0.164557
+mermaid,v1,Seagrass,Soft coral,0.028481
+mermaid,v1,Seagrass,Cyanobacteria,0.003165
+mermaid,v1,Seagrass,Hard coral,0.012658
+mermaid,v1,Seagrass,Other invertebrates,0.003165
+mermaid,v1,Seagrass,Seagrass,0.484177
+mermaid,v1,Seagrass,Sand,0.161392
+mermaid,v1,Seagrass,Bare substrate,0.072785
+mermaid,v1,Seagrass,Rubble,0.066456
+mermaid,v1,Seagrass,Crustose coralline algae,0.003165
+mermaid,v1,Sand,Macroalgae,0.040954
+mermaid,v1,Sand,Turf algae,0.025977
+mermaid,v1,Sand,Soft coral,0.000227
+mermaid,v1,Sand,Hard coral,0.001472
+mermaid,v1,Sand,Other invertebrates,0.000453
+mermaid,v1,Sand,Seagrass,0.024505
+mermaid,v1,Sand,Sand,0.675339
+mermaid,v1,Sand,Bare substrate,0.127166
+mermaid,v1,Sand,Rubble,0.103567
+mermaid,v1,Sand,Crustose coralline algae,0.000340
+mermaid,v1,Bare substrate,Macroalgae,0.076726
+mermaid,v1,Bare substrate,Turf algae,0.109974
+mermaid,v1,Bare substrate,Soft coral,0.012788
+mermaid,v1,Bare substrate,Cyanobacteria,0.012788
+mermaid,v1,Bare substrate,Hard coral,0.051151
+mermaid,v1,Bare substrate,Other invertebrates,0.012788
+mermaid,v1,Bare substrate,Seagrass,0.002558
+mermaid,v1,Bare substrate,Sand,0.043478
+mermaid,v1,Bare substrate,Bare substrate,0.480818
+mermaid,v1,Bare substrate,Rubble,0.089514
+mermaid,v1,Bare substrate,Crustose coralline algae,0.107417
+mermaid,v1,Rubble,Macroalgae,0.037736
+mermaid,v1,Rubble,Turf algae,0.030189
+mermaid,v1,Rubble,Soft coral,0.015094
+mermaid,v1,Rubble,Cyanobacteria,0.011321
+mermaid,v1,Rubble,Hard coral,0.018868
+mermaid,v1,Rubble,Other invertebrates,0.007547
+mermaid,v1,Rubble,Sand,0.056604
+mermaid,v1,Rubble,Bare substrate,0.192453
+mermaid,v1,Rubble,Rubble,0.607547
+mermaid,v1,Rubble,Crustose coralline algae,0.022642
+mermaid,v1,Crustose coralline algae,Macroalgae,0.094059
+mermaid,v1,Crustose coralline algae,Turf algae,0.084158
+mermaid,v1,Crustose coralline algae,Soft coral,0.014851
+mermaid,v1,Crustose coralline algae,Cyanobacteria,0.034653
+mermaid,v1,Crustose coralline algae,Hard coral,0.084158
+mermaid,v1,Crustose coralline algae,Other invertebrates,0.024752
+mermaid,v1,Crustose coralline algae,Sand,0.009901
+mermaid,v1,Crustose coralline algae,Bare substrate,0.163366
+mermaid,v1,Crustose coralline algae,Rubble,0.039604
+mermaid,v1,Crustose coralline algae,Crustose coralline algae,0.450495
+mermaid,beta,Macroalgae,Macroalgae,0.817325
+mermaid,beta,Macroalgae,Turf algae,0.009730
+mermaid,beta,Macroalgae,Soft coral,0.017627
+mermaid,beta,Macroalgae,Cyanobacteria,0.012746
+mermaid,beta,Macroalgae,Hard coral,0.007329
+mermaid,beta,Macroalgae,Seagrass,0.025559
+mermaid,beta,Macroalgae,Sand,0.032255
+mermaid,beta,Macroalgae,Bare substrate,0.008838
+mermaid,beta,Macroalgae,Rubble,0.025547
+mermaid,beta,Macroalgae,Crustose coralline algae,0.043045
+mermaid,beta,Turf algae,Macroalgae,0.237288
+mermaid,beta,Turf algae,Turf algae,0.220339
+mermaid,beta,Turf algae,Soft coral,0.016949
+mermaid,beta,Turf algae,Cyanobacteria,0.033898
+mermaid,beta,Turf algae,Hard coral,0.016949
+mermaid,beta,Turf algae,Bare substrate,0.050847
+mermaid,beta,Turf algae,Rubble,0.084746
+mermaid,beta,Turf algae,Crustose coralline algae,0.338983
+mermaid,beta,Soft coral,Macroalgae,0.049157
+mermaid,beta,Soft coral,Turf algae,0.021357
+mermaid,beta,Soft coral,Soft coral,0.327951
+mermaid,beta,Soft coral,Hard coral,0.211542
+mermaid,beta,Soft coral,Sand,0.021357
+mermaid,beta,Soft coral,Bare substrate,0.042714
+mermaid,beta,Soft coral,Rubble,0.001151
+mermaid,beta,Soft coral,Crustose coralline algae,0.324771
+mermaid,beta,Cyanobacteria,Macroalgae,0.423729
+mermaid,beta,Cyanobacteria,Soft coral,0.016949
+mermaid,beta,Cyanobacteria,Cyanobacteria,0.322034
+mermaid,beta,Cyanobacteria,Sand,0.016949
+mermaid,beta,Cyanobacteria,Bare substrate,0.016949
+mermaid,beta,Cyanobacteria,Rubble,0.016949
+mermaid,beta,Cyanobacteria,Crustose coralline algae,0.186441
+mermaid,beta,Hard coral,Macroalgae,0.114362
+mermaid,beta,Hard coral,Turf algae,0.006905
+mermaid,beta,Hard coral,Soft coral,0.123255
+mermaid,beta,Hard coral,Cyanobacteria,0.015685
+mermaid,beta,Hard coral,Hard coral,0.532452
+mermaid,beta,Hard coral,Sand,0.031940
+mermaid,beta,Hard coral,Bare substrate,0.014309
+mermaid,beta,Hard coral,Rubble,0.027882
+mermaid,beta,Hard coral,Crustose coralline algae,0.133210
+mermaid,beta,Other invertebrates,Macroalgae,0.251670
+mermaid,beta,Other invertebrates,Turf algae,0.005636
+mermaid,beta,Other invertebrates,Soft coral,0.014123
+mermaid,beta,Other invertebrates,Cyanobacteria,0.032888
+mermaid,beta,Other invertebrates,Hard coral,0.213855
+mermaid,beta,Other invertebrates,Sand,0.005636
+mermaid,beta,Other invertebrates,Bare substrate,0.005700
+mermaid,beta,Other invertebrates,Rubble,0.041311
+mermaid,beta,Other invertebrates,Crustose coralline algae,0.429181
+mermaid,beta,Seagrass,Macroalgae,0.227848
+mermaid,beta,Seagrass,Soft coral,0.025316
+mermaid,beta,Seagrass,Hard coral,0.003165
+mermaid,beta,Seagrass,Seagrass,0.632911
+mermaid,beta,Seagrass,Sand,0.050633
+mermaid,beta,Seagrass,Bare substrate,0.012658
+mermaid,beta,Seagrass,Rubble,0.041139
+mermaid,beta,Seagrass,Crustose coralline algae,0.006329
+mermaid,beta,Sand,Macroalgae,0.004983
+mermaid,beta,Sand,Turf algae,0.032786
+mermaid,beta,Sand,Soft coral,0.000453
+mermaid,beta,Sand,Cyanobacteria,0.000113
+mermaid,beta,Sand,Hard coral,0.003058
+mermaid,beta,Sand,Sand,0.905068
+mermaid,beta,Sand,Bare substrate,0.016563
+mermaid,beta,Sand,Rubble,0.019394
+mermaid,beta,Sand,Crustose coralline algae,0.017582
+mermaid,beta,Bare substrate,Macroalgae,0.191816
+mermaid,beta,Bare substrate,Turf algae,0.048593
+mermaid,beta,Bare substrate,Cyanobacteria,0.035806
+mermaid,beta,Bare substrate,Hard coral,0.058824
+mermaid,beta,Bare substrate,Seagrass,0.002558
+mermaid,beta,Bare substrate,Sand,0.143223
+mermaid,beta,Bare substrate,Bare substrate,0.168798
+mermaid,beta,Bare substrate,Rubble,0.097187
+mermaid,beta,Bare substrate,Crustose coralline algae,0.253197
+mermaid,beta,Rubble,Macroalgae,0.026415
+mermaid,beta,Rubble,Turf algae,0.041509
+mermaid,beta,Rubble,Soft coral,0.007547
+mermaid,beta,Rubble,Cyanobacteria,0.015094
+mermaid,beta,Rubble,Hard coral,0.015094
+mermaid,beta,Rubble,Sand,0.071698
+mermaid,beta,Rubble,Bare substrate,0.011321
+mermaid,beta,Rubble,Rubble,0.743396
+mermaid,beta,Rubble,Crustose coralline algae,0.067925
+mermaid,beta,Crustose coralline algae,Macroalgae,0.079208
+mermaid,beta,Crustose coralline algae,Turf algae,0.009901
+mermaid,beta,Crustose coralline algae,Soft coral,0.004950
+mermaid,beta,Crustose coralline algae,Cyanobacteria,0.049505
+mermaid,beta,Crustose coralline algae,Hard coral,0.049505
+mermaid,beta,Crustose coralline algae,Sand,0.014851
+mermaid,beta,Crustose coralline algae,Bare substrate,0.019802
+mermaid,beta,Crustose coralline algae,Crustose coralline algae,0.772277

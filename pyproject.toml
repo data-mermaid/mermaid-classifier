@@ -168,6 +168,12 @@ lint = [
     "ruff",
     "basedpyright",
 ]
+# Builds the static V1 results page in pages/v1/.
+pages = [
+    "jinja2",
+    "pandas",
+    "plotly",
+]
 
 [tool.uv]
 # The cpu group is synced by default, so plain installs keep CPU torch on Linux;
