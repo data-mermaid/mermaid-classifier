@@ -125,7 +125,7 @@
       <div class="sub">Beta {{ f.cn_cover_beta }} pts</div></div>
     <div class="tile"><div class="label">Held-out MERMAID projects, correct category</div>
       <div class="value">{{ f.mr_top_v1 }}</div>
-      <div class="sub">Beta {{ f.mr_top_beta }}; see section 7</div></div>
+      <div class="sub">Beta {{ f.mr_top_beta }}; only {{ f.mr_projects }} projects, too few for a reliable comparison (section 7)</div></div>
   </div>
 </section>
 
@@ -394,11 +394,15 @@
 
 <section id="mermaid-results">
   <h2>7. Results on held-out MERMAID projects</h2>
-  <p>On {{ f.mr_points }} points from {{ f.mermaid_holdout_projects }} held-out MERMAID projects, Beta is ahead.
-    Beta gives the correct category for {{ f.mr_top_beta }} of points and V1 for {{ f.mr_top_v1 }}
-    (95% CI on the difference {{ f.mr_top_ci }} points). Beta does better on {{ f.mr_wins_beta }} of the {{ f.mr_projects }} projects.
-    With only {{ f.mr_projects }} projects, these results cannot show how either model does on MERMAID surveys in general,
-    but they do not support a claim that V1 is more accurate on MERMAID images.</p>
+  <p class="note"><strong>These results are too thin for a reliable comparison.</strong>
+    The MERMAID test set has {{ f.mr_points }} points from only {{ f.mr_projects }} projects, and one project holds
+    {{ mr_largest_share }} of the points. Several categories have fewer than 100 points{% if mr_single_project %},
+    and {{ mr_single_project | join(", ") }} comes from a single project{% endif %}.
+    Read the numbers below as a description of these {{ f.mr_projects }} projects, not as evidence of how either model
+    does on MERMAID surveys in general. The intervals resample only {{ f.mr_projects }} projects, so they understate the real uncertainty.</p>
+  <p>On these projects Beta is ahead. Beta gives the correct category for {{ f.mr_top_beta }} of points and V1 for {{ f.mr_top_v1 }}
+    (95% CI on the difference {{ f.mr_top_ci }} points), and Beta does better on {{ f.mr_wins_beta }} of the {{ f.mr_projects }} projects.
+    The test set cannot show whether V1 or Beta is better on MERMAID images. It does not support a claim that V1 is more accurate there.</p>
   <table>
     <thead><tr><th>Measure</th><th class="num">Labels</th><th class="num">Points</th><th class="num">Beta</th><th class="num">V1</th>
       <th class="num">V1 − Beta, 95% CI</th></tr></thead>
@@ -411,10 +415,23 @@
     {% endfor %}
     </tbody>
   </table>
-  <figure>
-    {{ charts.mermaid_category_f1 | safe }}
-    <figcaption>F1 per top-level category on the held-out MERMAID projects. <span class="key v1"></span>V1 <span class="key beta"></span>Beta.</figcaption>
-  </figure>
+
+  <h3>Per project</h3>
+  <p>The projects are not named. Project A decides most of the overall result.</p>
+  <table>
+    <thead><tr><th>Project</th><th class="num">Test points</th><th class="num">V1 category accuracy</th><th class="num">Beta category accuracy</th></tr></thead>
+    <tbody>{% for r in mr_projects %}<tr><td>{{ r.project }}</td><td class="num">{{ "{:,}".format(r.points) }}</td>
+      <td class="num">{{ r.v1_category_accuracy | pct }}</td><td class="num">{{ r.beta_category_accuracy | pct }}</td></tr>{% endfor %}</tbody>
+  </table>
+
+  <h3>Per category</h3>
+  <p>Apart from Hard coral and Macroalgae, each category's F1 on this test set rests on a few hundred points or fewer, from one to five projects.
+    The table shows those counts next to each score. Treat a category with few points or few projects as anecdotal.</p>
+  <table>
+    <thead><tr><th>Category</th><th class="num">Test points</th><th class="num">Projects</th><th class="num">V1 F1</th><th class="num">Beta F1</th></tr></thead>
+    <tbody>{% for r in mr_cat %}<tr><td>{{ r.category }}</td><td class="num">{{ "{:,}".format(r.points) }}</td><td class="num">{{ r.groups }}</td>
+      <td class="num">{{ r.v1_f1 | pct }}</td><td class="num">{{ r.beta_f1 | pct }}</td></tr>{% endfor %}</tbody>
+  </table>
 </section>
 
 <section id="limitations">
@@ -435,7 +452,8 @@
   </table>
 
   <h3>Small MERMAID test set</h3>
-  <p>Only {{ f.mermaid_holdout_projects }} MERMAID projects are held out. The results in section 7 have wide intervals and depend heavily on those projects.</p>
+  <p>Only {{ f.mr_projects }} MERMAID projects are held out, and one of them holds {{ mr_largest_share }} of the test points.
+    The results in section 7 describe those projects. They are not a reliable comparison of the two models on MERMAID surveys.</p>
 
   <h3>Linked sources</h3>
   <p>The test set holds out whole CoralNet sources, but separate sources are not always independent.

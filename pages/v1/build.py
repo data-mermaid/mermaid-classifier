@@ -463,6 +463,7 @@ def main() -> None:
     cov = read("coverage")
     ops = read("operating_points")
     sh = read("score_hist")
+    mr_projects = read("holdout_mermaid_projects")
 
     cn_cat = per_category[per_category.site == "coralnet"]
     mr_cat = per_category[per_category.site == "mermaid"]
@@ -486,7 +487,6 @@ def main() -> None:
         "reliability_top": reliability_chart(cal_bins, "top", "reliability-top"),
         "reliability_fine": reliability_chart(cal_bins, "fine", "reliability-fine"),
         "coverage": coverage_chart(cov),
-        "mermaid_category_f1": category_f1_chart(mr_cat, "mermaid-category-f1"),
     }
 
     env = Environment(loader=FileSystemLoader(HERE), autoescape=True, undefined=StrictUndefined)
@@ -497,6 +497,9 @@ def main() -> None:
         summary=summary.to_dict("records"),
         cn_cat=cn_cat.sort_values("points", ascending=False).to_dict("records"),
         mr_cat=mr_cat.sort_values("points", ascending=False).to_dict("records"),
+        mr_projects=mr_projects.to_dict("records"),
+        mr_largest_share=pct(mr_projects.points.max() / mr_projects.points.sum(), 0),
+        mr_single_project=mr_cat[mr_cat.groups == 1].category.tolist(),
         labels=cn_labels.sort_values(["top_level", "label"]).to_dict("records"),
         weak=weak.to_dict("records"),
         hold_src=hold_src.to_dict("records"),
