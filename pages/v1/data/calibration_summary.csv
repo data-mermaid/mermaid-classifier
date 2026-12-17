@@ -1,0 +1,9 @@
+site,model,kind,ece,mean_confidence,accuracy
+coralnet,v1,fine,0.133900,0.659700,0.526300
+coralnet,v1,top,0.085800,0.718600,0.683300
+coralnet,beta,fine,0.404700,0.711200,0.306500
+coralnet,beta,top,0.216400,0.759800,0.547700
+mermaid,v1,fine,0.163000,0.590600,0.427600
+mermaid,v1,top,0.092800,0.624700,0.546500
+mermaid,beta,fine,0.131200,0.737900,0.606700
+mermaid,beta,top,0.099500,0.749500,0.651600

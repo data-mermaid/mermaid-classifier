@@ -1,0 +1,503 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MERMAID image classification model V1: technical results</title>
+<meta name="description" content="Training data, evaluation design and held-out results for the MERMAID V1 image classification model, compared with the Beta model.">
+<script src="plotly.min.js"></script>
+<style>
+  :root {
+    --surface: #ffffff;
+    --surface-2: #f6f7f9;
+    --ink: #191919;
+    --ink-2: #555b66;
+    --rule: #e3e5e8;
+    --accent: #1757ac;
+    --v1: #257de0;
+    --beta: #f47230;
+    color-scheme: light;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--surface);
+    color: var(--ink);
+    font: 16px/1.6 system-ui, -apple-system, "Segoe UI", sans-serif;
+  }
+  header.banner {
+    background: var(--surface-2);
+    border-bottom: 1px solid var(--rule);
+    padding: 40px 24px 32px;
+  }
+  header.banner .inner, .layout { max-width: 1240px; margin: 0 auto; }
+  header.banner h1 { margin: 0 0 8px; font-size: 32px; line-height: 1.2; }
+  header.banner p { margin: 0; color: var(--ink-2); max-width: 760px; }
+  .layout { display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: 48px; padding: 32px 24px 80px; }
+  nav.toc { position: sticky; top: 24px; align-self: start; font-size: 14px; }
+  nav.toc ol { list-style: none; margin: 0; padding: 0; }
+  nav.toc li { margin: 0 0 6px; }
+  nav.toc a { color: var(--ink-2); text-decoration: none; }
+  nav.toc a:hover { color: var(--accent); }
+  main { min-width: 0; }
+  section { margin-bottom: 56px; }
+  h2 { font-size: 24px; margin: 0 0 12px; padding-top: 8px; border-top: 1px solid var(--rule); }
+  h3 { font-size: 18px; margin: 32px 0 8px; }
+  p, ul, ol { max-width: 760px; }
+  a { color: var(--accent); }
+  .tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; margin: 16px 0 24px; }
+  .tile { background: var(--surface-2); border: 1px solid var(--rule); border-radius: 8px; padding: 14px 16px; }
+  .tile .label { font-size: 13px; color: var(--ink-2); }
+  .tile .value { font-size: 26px; font-weight: 600; line-height: 1.3; }
+  .tile .sub { font-size: 13px; color: var(--ink-2); }
+  .key { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 4px; vertical-align: baseline; }
+  .key.v1 { background: var(--v1); }
+  .key.beta { background: var(--beta); }
+  figure { margin: 16px 0 24px; }
+  figcaption { font-size: 14px; color: var(--ink-2); max-width: 760px; margin-top: 4px; }
+  table { border-collapse: collapse; font-size: 14px; margin: 12px 0 20px; }
+  th, td { padding: 6px 10px; border-bottom: 1px solid var(--rule); text-align: left; vertical-align: top; }
+  th { font-weight: 600; background: var(--surface-2); position: sticky; top: 0; }
+  th[data-sort] { cursor: pointer; }
+  th[data-sort]::after { content: " ↕"; color: var(--ink-2); font-weight: 400; }
+  td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+  .scroll { max-height: 520px; overflow: auto; border: 1px solid var(--rule); border-radius: 6px; }
+  .scroll table { margin: 0; width: 100%; }
+  .scroll-x { overflow-x: auto; border: 1px solid var(--rule); border-radius: 6px; }
+  details { margin: 12px 0 20px; }
+  summary { cursor: pointer; color: var(--accent); }
+  dl.spec { display: grid; grid-template-columns: 220px 1fr; gap: 6px 16px; max-width: 760px; }
+  dl.spec dt { color: var(--ink-2); }
+  dl.spec dd { margin: 0; }
+  .note { background: var(--surface-2); border-left: 3px solid var(--accent); padding: 10px 14px; max-width: 760px; }
+  footer { border-top: 1px solid var(--rule); padding: 24px; color: var(--ink-2); font-size: 14px; text-align: center; }
+  @media (max-width: 900px) {
+    .layout { grid-template-columns: 1fr; }
+    nav.toc { position: static; }
+    dl.spec { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+<header class="banner">
+  <div class="inner">
+    <h1>MERMAID image classification model V1: technical results</h1>
+    <p>Training data, evaluation design and held-out results for the V1 model, with Beta as the baseline.
+      For a summary for MERMAID users, read
+      <a href="{{ launch_url }}">Understanding the model for image classification</a>.</p>
+  </div>
+</header>
+
+<div class="layout">
+<nav class="toc" aria-label="Contents">
+  <ol>
+    <li><a href="#context">1. Context</a></li>
+    <li><a href="#model">2. Model</a></li>
+    <li><a href="#training-data">3. Training data</a></li>
+    <li><a href="#evaluation">4. Evaluation design</a></li>
+    <li><a href="#coralnet-results">5. Results on unseen CoralNet sources</a></li>
+    <li><a href="#confidence">6. Confidence scores</a></li>
+    <li><a href="#mermaid-results">7. Results on held-out MERMAID projects</a></li>
+    <li><a href="#limitations">8. Limitations</a></li>
+    <li><a href="#labels">9. Label set</a></li>
+  </ol>
+</nav>
+
+<main>
+<section id="context">
+  <h2>1. Context</h2>
+  <p>V1 is the point classifier that suggests a benthic label for each annotation point in MERMAID image classification.
+    It replaces the Beta model. The <a href="{{ launch_url }}">launch page</a> summarises the results for MERMAID users.
+    This page gives the detail behind that summary: how the model is built, what data trained it, how it was tested,
+    and the results per category, per label and per source.</p>
+  <p>All results compare V1 with Beta on the same held-out points.
+    The <a href="{{ beta_url }}">Beta results page</a> describes Beta's own evaluation.</p>
+
+  <div class="tiles">
+    <div class="tile"><div class="label">Correct benthic category, unseen CoralNet sources</div>
+      <div class="value">{{ f.cn_top_v1 }}</div>
+      <div class="sub">Beta {{ f.cn_top_beta }}; difference +{{ f.cn_top_diff }} points (95% CI {{ f.cn_top_ci }})</div></div>
+    <div class="tile"><div class="label">Exact label, labels both models can name</div>
+      <div class="value">{{ f.cn_shared_v1 }}</div>
+      <div class="sub">Beta {{ f.cn_shared_beta }}; {{ f.cn_shared_labels }} shared labels</div></div>
+    <div class="tile"><div class="label">Mean percent-cover error per category</div>
+      <div class="value">{{ f.cn_cover_v1 }} pts</div>
+      <div class="sub">Beta {{ f.cn_cover_beta }} pts</div></div>
+  </div>
+</section>
+
+<section id="model">
+  <h2>2. Model</h2>
+  <p>V1 is a patch classifier built with <a href="https://github.com/coralnet/pyspacer">pyspacer</a>, the CoralNet
+    training framework (<a href="https://openaccess.thecvf.com/content/ICCV2021W/OceanVision/html/Chen_A_New_Deep_Learning_Engine_for_CoralNet_ICCVW_2021_paper.html">Chen et al., 2021</a>).
+    For each annotation point, it crops a 224 × 224 pixel patch centred on the point.
+    A fixed feature extractor turns the patch into a feature vector, and a small neural network classifies the vector.
+    V1 and Beta use the same feature extractor, so the differences between them come from the classifier and its training data.</p>
+  <dl class="spec">
+    <dt>Feature extractor</dt><dd>EfficientNet-B0, CoralNet weights, 1,280 features per point. Not retrained.</dd>
+    <dt>Classifier</dt><dd>Multilayer perceptron, hidden layers of 500, 300 and 100 units with ReLU, {{ f.labels }} outputs.</dd>
+    <dt>Loss</dt><dd>Cross-entropy with per-label weights that offset the remaining label imbalance, with a cap on the ratio between the largest and smallest weight.</dd>
+    <dt>Optimiser</dt><dd>Adam, learning rate 0.0001, L2 penalty.</dd>
+    <dt>Stopping</dt><dd>Up to 40 epochs. Training stops when validation loss has not improved for 3 epochs, and keeps the weights from the epoch with the lowest validation loss. V1 stopped after 23 epochs.</dd>
+    <dt>Calibration</dt><dd>One sigmoid (Platt) calibrator per label, fit on the reference split. The calibrated scores are then rescaled to sum to 1.</dd>
+  </dl>
+
+  <h3>Why V1's top score never goes above 0.834</h3>
+  <p>Each label's sigmoid calibrator gives a small score to every label, even an unlikely one.
+    Rescaling the {{ f.labels }} scores to sum to 1 keeps that floor, so the top score of V1 never goes above 0.834.
+    On unseen CoralNet points, {{ f.v1_share_from_080 }} of V1 top scores fall between 0.80 and 0.834. A score threshold therefore means something different for V1 than for Beta.
+    Any threshold that is set for Beta, or set above 0.834, does not carry over to V1. Section 6 shows how scores relate to accuracy.</p>
+  <figure>
+    {{ charts.score_hist | safe }}
+    <figcaption>Distribution of the top-1 score on unseen CoralNet points. <span class="key v1"></span>V1 <span class="key beta"></span>Beta.</figcaption>
+  </figure>
+</section>
+
+<section id="training-data">
+  <h2>3. Training data</h2>
+  <div class="tiles">
+    <div class="tile"><div class="label">CoralNet training sources</div><div class="value">{{ f.coralnet_sources }}</div></div>
+    <div class="tile"><div class="label">MERMAID training projects</div><div class="value">{{ f.mermaid_projects }}</div>
+      <div class="sub">{{ f.mermaid_holdout_projects }} more held out for testing</div></div>
+    <div class="tile"><div class="label">Training, reference and validation points</div><div class="value">{{ f.training_points }}</div>
+      <div class="sub">MERMAID {{ f.mermaid_points }} ({{ f.mermaid_share }})</div></div>
+    <div class="tile"><div class="label">Images</div><div class="value">{{ f.images }}</div></div>
+  </div>
+  <p>Training data comes from confirmed annotations in public CoralNet sources and in MERMAID projects.
+    CoralNet labels are mapped to MERMAID benthic attributes and growth forms. Points whose label has no mapping,
+    and points that sit at the same location with conflicting labels, are left out.</p>
+
+  <h3>Minimum-support rollup</h3>
+  <p>A label stays in the model only if it has at least 500 points from at least 10 sources.
+    A label below either limit rolls up to its parent in the MERMAID taxonomy, starting with the deepest labels.
+    For example, a coral genus with too few examples rolls up to its family, or to Hard coral.
+    This rule produces the {{ f.labels }} labels in section 9. The model may therefore suggest a broad category where examples are scarce.</p>
+
+  <h3>Subsample that spreads points across sources</h3>
+  <p>Common labels have far more points than rare ones. Each label is capped at 235,000 points.
+    The points kept for a capped label are spread as evenly as possible across the sources that have the label,
+    so a few large sources cannot fill the cap. Labels below the cap keep all their points.</p>
+  <p>The points are then split by image into training ({{ f.train_points }}), reference ({{ f.ref_points }})
+    and validation ({{ f.val_points }}) sets, so every point from one image falls in the same set.
+    The validation set controls early stopping. The reference set fits the calibration.</p>
+  <figure>
+    {{ charts.training_labels | safe }}
+    <figcaption>Points per label after the subsample, grouped by top-level category.
+      <span class="key v1"></span>CoralNet <span class="key beta"></span>MERMAID.</figcaption>
+  </figure>
+  <details>
+    <summary>Table: training points per label</summary>
+    <div class="scroll"><table class="sortable">
+      <thead><tr><th data-sort>Label</th><th data-sort>Top-level category</th><th class="num" data-sort="num">Available</th>
+        <th class="num" data-sort="num">Used</th><th class="num" data-sort="num">CoralNet</th><th class="num" data-sort="num">MERMAID</th>
+        <th class="num" data-sort="num">CoralNet sources</th><th class="num" data-sort="num">MERMAID projects</th></tr></thead>
+      <tbody>{% for r in training_labels %}<tr><td>{{ r.label }}</td><td>{{ r.top_level }}</td>
+        <td class="num">{{ "{:,}".format(r.available_points) }}</td><td class="num">{{ "{:,}".format(r.training_points) }}</td>
+        <td class="num">{{ "{:,}".format(r.coralnet_points) }}</td><td class="num">{{ "{:,}".format(r.mermaid_points) }}</td>
+        <td class="num">{{ r.coralnet_sources }}</td><td class="num">{{ r.mermaid_projects }}</td></tr>{% endfor %}</tbody>
+    </table></div>
+  </details>
+
+  <h3>CoralNet sources</h3>
+  <figure>
+    {{ charts.source_map | safe }}
+    <figcaption>Locations of CoralNet sources. <span class="key v1"></span>Training source
+      <span class="key beta"></span>Held-out source (section 5). Locations are as listed in CoralNet.
+      {{ unmapped }} training sources have no usable location and are not shown.</figcaption>
+  </figure>
+  <details>
+    <summary>Table: the {{ f.coralnet_sources }} CoralNet training sources</summary>
+    <p>{{ unlisted }} training sources are not in the current public CoralNet source list. They are shown by ID only.</p>
+    <div class="scroll"><table class="sortable">
+      <thead><tr><th class="num" data-sort="num">Source</th><th data-sort>Name</th><th class="num" data-sort="num">Images</th>
+        <th class="num" data-sort="num">Training points</th></tr></thead>
+      <tbody>{% for r in train_src %}<tr>
+        <td class="num">{% if r.in_public_listing %}<a href="https://coralnet.ucsd.edu/source/{{ r.source_id }}/">{{ r.source_id }}</a>{% else %}{{ r.source_id }}{% endif %}</td>
+        <td>{{ r.name if r.in_public_listing else "" }}</td>
+        <td class="num">{{ "{:,}".format(r.images) }}</td><td class="num">{{ "{:,}".format(r.training_points) }}</td></tr>{% endfor %}</tbody>
+    </table></div>
+  </details>
+  <p>MERMAID projects are reported only as totals, because project data belongs to the project teams.</p>
+</section>
+
+<section id="evaluation">
+  <h2>4. Evaluation design</h2>
+  <h3>Held-out sources and projects</h3>
+  <p>Before the subsample, whole CoralNet sources and whole MERMAID projects are set aside as a test set.
+    No point from a test source or project is used in training, reference or validation.
+    Results on these points show how the model does on surveys it has never seen.
+    A split by point or by image would put images from the same survey on both sides, and that inflates the score.</p>
+  <p>The test set has {{ f.cn_points }} points from {{ f.cn_sources }} CoralNet sources that contain at least one point
+    with a V1 label, and {{ f.mr_points }} points from {{ f.mermaid_holdout_projects }} MERMAID projects.
+    None of the test sources are in Beta's training data either.</p>
+
+  <h3>Real label mix</h3>
+  <p>The test set keeps at most 3,000 points per label, so rare labels have enough points to measure.
+    This over-represents rare labels. To report results for the label mix found in real surveys, each test point
+    is weighted by the number of available test points for its label divided by the number kept.
+    All accuracies, F1 scores and cover errors on this page use these weights.</p>
+
+  <h3>Three ways to count a correct answer</h3>
+  <ul>
+    <li><strong>Category</strong>: the predicted label and the true label roll up to the same top-level category,
+      for example Hard coral or Macroalgae. This compares the models fairly, because Beta and V1 have different label sets.</li>
+    <li><strong>Shared labels</strong>: exact label match, counted only on points whose true label Beta can also predict.</li>
+    <li><strong>V1 labels</strong>: exact label match over all {{ f.labels }} V1 labels. Beta scores zero on labels it does not have.</li>
+  </ul>
+  <p>Beta's predictions are mapped to V1's labels through the MERMAID taxonomy. A Beta label that is finer than V1's rolls up to the V1 label.</p>
+
+  <h3>Confidence intervals</h3>
+  <p>Intervals are 95% bootstrap intervals that resample whole sources, 2,000 times. Points from one source are
+    correlated, so resampling single points would give intervals that are too narrow. The interval on a difference
+    resamples both models together on the same sources.</p>
+</section>
+
+<section id="coralnet-results">
+  <h2>5. Results on unseen CoralNet sources</h2>
+  <p>On {{ f.cn_points }} points from {{ f.cn_sources }} unseen sources, V1 gives the correct category for {{ f.cn_top_v1 }} of points,
+    and Beta for {{ f.cn_top_beta }}. V1 does better on {{ f.cn_wins_v1 }} sources, Beta on {{ f.cn_wins_beta }}, and {{ f.cn_ties }} are tied.</p>
+  <table>
+    <thead><tr><th>Measure</th><th class="num">Labels</th><th class="num">Points</th><th class="num">Beta</th><th class="num">V1</th>
+      <th class="num">V1 − Beta, 95% CI</th><th class="num">Beta macro F1</th><th class="num">V1 macro F1</th></tr></thead>
+    <tbody>
+    {% for r in summary if r.site == "coralnet" %}
+      <tr><td>{{ {"top": "Category", "model_shared": "Shared labels", "model": "V1 labels", "beta": "Beta labels"}[r.space] }}</td>
+        <td class="num">{{ r.labels }}</td><td class="num">{{ "{:,}".format(r.points) }}</td>
+        <td class="num">{{ r.beta_accuracy | pct }}</td><td class="num">{{ r.v1_accuracy | pct }}</td>
+        <td class="num">{{ "%+.1f" % (100 * r.diff_lo) }} to {{ "%+.1f" % (100 * r.diff_hi) }}</td>
+        <td class="num">{{ r.beta_macro_f1 | pct }}</td><td class="num">{{ r.v1_macro_f1 | pct }}</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  <p>The "Beta labels" row scores both models in Beta's 51-label space, with V1's predictions mapped to Beta's labels. Points whose true label has no Beta equivalent are left out.</p>
+
+  <h3>Per category</h3>
+  <figure>
+    {{ charts.category_f1 | safe }}
+    <figcaption>F1 per top-level category. <span class="key v1"></span>V1 <span class="key beta"></span>Beta.</figcaption>
+  </figure>
+  <table class="sortable">
+    <thead><tr><th data-sort>Category</th><th class="num" data-sort="num">Points</th>
+      <th class="num" data-sort="num">V1 precision</th><th class="num" data-sort="num">V1 recall</th><th class="num" data-sort="num">V1 F1</th>
+      <th class="num" data-sort="num">Beta precision</th><th class="num" data-sort="num">Beta recall</th><th class="num" data-sort="num">Beta F1</th>
+      <th class="num">F1 difference, 95% CI</th></tr></thead>
+    <tbody>{% for r in cn_cat %}<tr><td>{{ r.category }}</td><td class="num">{{ "{:,}".format(r.points) }}</td>
+      <td class="num">{{ r.v1_precision | pct }}</td><td class="num">{{ r.v1_recall | pct }}</td><td class="num">{{ r.v1_f1 | pct }}</td>
+      <td class="num">{{ r.beta_precision | pct }}</td><td class="num">{{ r.beta_recall | pct }}</td><td class="num">{{ r.beta_f1 | pct }}</td>
+      <td class="num">{{ "%+.1f" % (100 * r.f1_diff_lo) }} to {{ "%+.1f" % (100 * r.f1_diff_hi) }}</td></tr>{% endfor %}</tbody>
+  </table>
+
+  <h3>Percent cover</h3>
+  <p>Benthic surveys report percent cover, so errors that cancel out across points matter less than errors that push cover up or down.
+    The cover error for a category is the predicted cover minus the true cover, pooled over all test points.
+    Averaged over the categories, the absolute error is {{ f.cn_cover_v1 }} percentage points for V1 and {{ f.cn_cover_beta }} for Beta.
+    The pooled figure does not describe the error on any single transect.</p>
+  <figure>
+    {{ charts.cover_bias | safe }}
+    <figcaption>Cover error per category. A positive value means the model over-reports that category.
+      <span class="key v1"></span>V1 <span class="key beta"></span>Beta.</figcaption>
+  </figure>
+
+  <h3>Category confusion</h3>
+  <figure>
+    {{ charts.confusion_category | safe }}
+    <figcaption>Each row shows how the points of one true category are predicted, as a percentage of that row.
+      Use the buttons to switch between V1 and Beta.</figcaption>
+  </figure>
+
+  <h3>Per label</h3>
+  <p>The chart shows V1's F1 for each of its labels. Beta appears only for labels it can predict.
+    Labels with few test points from few sources give noisy numbers: check the point count in the table before reading much into a single label.</p>
+  <figure>
+    {{ charts.label_f1 | safe }}
+    <figcaption>F1 per label on unseen CoralNet sources, grouped by top-level category.
+      <span class="key v1"></span>V1 <span class="key beta"></span>Beta.</figcaption>
+  </figure>
+  <details>
+    <summary>Table: precision, recall and F1 per label</summary>
+    <div class="scroll"><table class="sortable">
+      <thead><tr><th data-sort>Label</th><th data-sort>Category</th><th class="num" data-sort="num">Test points</th>
+        <th class="num" data-sort="num">V1 precision</th><th class="num" data-sort="num">V1 recall</th><th class="num" data-sort="num">V1 F1</th>
+        <th class="num" data-sort="num">Beta F1</th></tr></thead>
+      <tbody>{% for r in labels %}<tr><td>{{ r.label }}</td><td>{{ r.top_level }}</td><td class="num">{{ "{:,}".format(r.points) }}</td>
+        <td class="num">{{ r.v1_precision | pct }}</td><td class="num">{{ r.v1_recall | pct }}</td><td class="num">{{ r.v1_f1 | pct }}</td>
+        <td class="num">{{ (r.beta_f1 | pct) if r.beta_can_predict else "not a Beta label" }}</td></tr>{% endfor %}</tbody>
+    </table></div>
+  </details>
+
+  <h3>Label confusion</h3>
+  <figure>
+    <div class="scroll-x">{{ charts.confusion_label | safe }}</div>
+    <figcaption>Scroll sideways to see all columns. Each row shows how the points of one true label are predicted, as a percentage of that row.
+      Labels are grouped by top-level category. For Beta, "No V1 equivalent" collects predictions of Beta labels that have no V1 label.</figcaption>
+  </figure>
+
+  <h3>Per source</h3>
+  <p>Accuracy varies a lot between sources. Each point in the chart is one held-out source; points above the diagonal are sources where V1 does better.</p>
+  <figure>
+    {{ charts.source_scatter | safe }}
+    <figcaption>Category accuracy per held-out CoralNet source, V1 against Beta. Marker size shows the number of test points.</figcaption>
+  </figure>
+  <details>
+    <summary>Table: results per held-out source</summary>
+    <div class="scroll"><table class="sortable">
+      <thead><tr><th class="num" data-sort="num">Source</th><th data-sort>Name</th><th class="num" data-sort="num">Test points</th>
+        <th class="num" data-sort="num">V1 category</th><th class="num" data-sort="num">Beta category</th>
+        <th class="num" data-sort="num">V1 label</th><th class="num" data-sort="num">Beta label</th></tr></thead>
+      <tbody>{% for r in hold_src %}<tr><td class="num"><a href="https://coralnet.ucsd.edu/source/{{ r.source_id }}/">{{ r.source_id }}</a></td>
+        <td>{{ r.name }}</td><td class="num">{{ "{:,}".format(r.points) }}</td>
+        <td class="num">{{ r.v1_category_accuracy | pct }}</td><td class="num">{{ r.beta_category_accuracy | pct }}</td>
+        <td class="num">{{ r.v1_label_accuracy | pct }}</td><td class="num">{{ r.beta_label_accuracy | pct }}</td></tr>{% endfor %}</tbody>
+    </table></div>
+  </details>
+</section>
+
+<section id="confidence">
+  <h2>6. Confidence scores</h2>
+  <h3>Calibration</h3>
+  <p>A well-calibrated model is right about 70% of the time when its score is 0.7.
+    At the category level, the average gap between V1's score and its observed accuracy is {{ f.ece_v1 }} percentage points.
+    For Beta the gap is {{ f.ece_beta }} points. Beta's scores are higher than its accuracy justifies.
+    Both gaps are expected calibration errors over 15 score bins.</p>
+  <figure>
+    {{ charts.reliability_top | safe }}
+    <figcaption>Stated confidence against observed accuracy, category level. Points on the dotted line are perfectly calibrated.
+      <span class="key v1"></span>V1 <span class="key beta"></span>Beta.</figcaption>
+  </figure>
+  <figure>
+    {{ charts.reliability_fine | safe }}
+    <figcaption>The same comparison at the label level, each model in its own label set.</figcaption>
+  </figure>
+
+  <h3>Accuracy against the share of points kept</h3>
+  <p>If you keep only the points with the highest scores, accuracy on the kept points goes up.
+    The category score adds up the scores of all labels in a category, and it ranks points better than the label score.
+    To reach 90% category accuracy, V1 keeps {{ f.keep90_v1 }} of points and Beta keeps {{ f.keep90_beta }}.
+    If Beta keeps the same share as V1, its accuracy on those points is {{ f.keep90_beta_at_v1 }}.
+    These are results from the test set. MERMAID Collect does not use these thresholds, and every point still needs review.</p>
+  <figure>
+    {{ charts.coverage | safe }}
+    <figcaption>Category accuracy of the kept points against the share of points kept. The dotted line marks 90%.</figcaption>
+  </figure>
+  <table>
+    <thead><tr><th>Target</th><th>Score</th><th>Model</th><th class="num">Threshold</th><th class="num">Points kept</th><th class="num">Category accuracy</th></tr></thead>
+    <tbody>{% for r in ops %}<tr><td>{{ r.scenario.replace("Top-level selective accuracy", "Category accuracy").replace(" (category score)", "") }}</td>
+      <td>{{ r.score }}</td><td>{{ {"v1": "V1", "beta": "Beta", "beta_at_v1_coverage": "Beta, same share as V1"}[r.model] }}</td>
+      <td class="num">{{ "%.3f" % r.tau if r.tau == r.tau else "not reached" }}</td>
+      <td class="num">{{ (r.coverage | pct) if r.coverage == r.coverage else "" }}</td>
+      <td class="num">{{ (r.accuracy | pct) if r.accuracy == r.accuracy else "" }}</td></tr>{% endfor %}</tbody>
+  </table>
+</section>
+
+<section id="mermaid-results">
+  <h2>7. Results on held-out MERMAID projects</h2>
+  <p class="note"><strong>These results are too thin for a reliable comparison.</strong>
+    The MERMAID test set has {{ f.mr_points }} points from only {{ f.mr_projects }} projects, and one project holds
+    {{ mr_largest_share }} of the points. Several categories have fewer than 100 points{% if mr_single_project %},
+    and {{ mr_single_project | join(", ") }} comes from a single project{% endif %}.
+    Read the numbers below as a description of these {{ f.mr_projects }} projects, not as evidence of how either model
+    does on MERMAID surveys in general. The intervals resample only {{ f.mr_projects }} projects, so they understate the real uncertainty.</p>
+  <p>On these projects Beta is ahead. Beta gives the correct category for {{ f.mr_top_beta }} of points and V1 for {{ f.mr_top_v1 }}
+    (95% CI on the difference {{ f.mr_top_ci }} points), and Beta does better on {{ f.mr_wins_beta }} of the {{ f.mr_projects }} projects.
+    The test set cannot show whether V1 or Beta is better on MERMAID images. It does not support a claim that V1 is more accurate there.</p>
+  <table>
+    <thead><tr><th>Measure</th><th class="num">Labels</th><th class="num">Points</th><th class="num">Beta</th><th class="num">V1</th>
+      <th class="num">V1 − Beta, 95% CI</th></tr></thead>
+    <tbody>
+    {% for r in summary if r.site == "mermaid" %}
+      <tr><td>{{ {"top": "Category", "model_shared": "Shared labels", "model": "V1 labels", "beta": "Beta labels"}[r.space] }}</td>
+        <td class="num">{{ r.labels }}</td><td class="num">{{ "{:,}".format(r.points) }}</td>
+        <td class="num">{{ r.beta_accuracy | pct }}</td><td class="num">{{ r.v1_accuracy | pct }}</td>
+        <td class="num">{{ "%+.1f" % (100 * r.diff_lo) }} to {{ "%+.1f" % (100 * r.diff_hi) }}</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+
+  <h3>Per project</h3>
+  <p>The projects are not named. Project A decides most of the overall result.</p>
+  <table>
+    <thead><tr><th>Project</th><th class="num">Test points</th><th class="num">V1 category accuracy</th><th class="num">Beta category accuracy</th></tr></thead>
+    <tbody>{% for r in mr_projects %}<tr><td>{{ r.project }}</td><td class="num">{{ "{:,}".format(r.points) }}</td>
+      <td class="num">{{ r.v1_category_accuracy | pct }}</td><td class="num">{{ r.beta_category_accuracy | pct }}</td></tr>{% endfor %}</tbody>
+  </table>
+
+  <h3>Per category</h3>
+  <p>Apart from Hard coral and Macroalgae, each category's F1 on this test set rests on a few hundred points or fewer, from one to five projects.
+    The table shows those counts next to each score. Treat a category with few points or few projects as anecdotal.</p>
+  <table>
+    <thead><tr><th>Category</th><th class="num">Test points</th><th class="num">Projects</th><th class="num">V1 F1</th><th class="num">Beta F1</th></tr></thead>
+    <tbody>{% for r in mr_cat %}<tr><td>{{ r.category }}</td><td class="num">{{ "{:,}".format(r.points) }}</td><td class="num">{{ r.groups }}</td>
+      <td class="num">{{ r.v1_f1 | pct }}</td><td class="num">{{ r.beta_f1 | pct }}</td></tr>{% endfor %}</tbody>
+  </table>
+</section>
+
+<section id="limitations">
+  <h2>8. Limitations</h2>
+  <h3>Ground cover on unseen sources</h3>
+  <p>V1 does much better on corals than on ground cover. On unseen CoralNet sources, its category recall is
+    {% for r in cn_cat if r.category in ["Bare substrate", "Turf algae", "Crustose coralline algae"] %}{{ r.v1_recall | pct(0) }} for {{ r.category }}{{ ", " if not loop.last else "" }}{% endfor %},
+    against {% for r in cn_cat if r.category == "Hard coral" %}{{ r.v1_recall | pct(0) }}{% endfor %} for Hard coral.
+    The same categories score much higher on validation points from sources the model trained on.
+    This suggests that sources label ground cover in different ways, and that the model learns each source's habits.</p>
+
+  <h3>Weak labels</h3>
+  <p>A larger label set does not mean every label is equally reliable. These are the V1 labels with the lowest F1 on unseen CoralNet sources:</p>
+  <table>
+    <thead><tr><th>Label</th><th>Category</th><th class="num">Test points</th><th class="num">Precision</th><th class="num">Recall</th><th class="num">F1</th></tr></thead>
+    <tbody>{% for r in weak %}<tr><td>{{ r.label }}</td><td>{{ r.top_level }}</td><td class="num">{{ "{:,}".format(r.points) }}</td>
+      <td class="num">{{ r.v1_precision | pct }}</td><td class="num">{{ r.v1_recall | pct }}</td><td class="num">{{ r.v1_f1 | pct }}</td></tr>{% endfor %}</tbody>
+  </table>
+
+  <h3>Small MERMAID test set</h3>
+  <p>Only {{ f.mr_projects }} MERMAID projects are held out, and one of them holds {{ mr_largest_share }} of the test points.
+    The results in section 7 describe those projects. They are not a reliable comparison of the two models on MERMAID surveys.</p>
+
+  <h3>Linked sources</h3>
+  <p>The test set holds out whole CoralNet sources, but separate sources are not always independent.
+    The same images can be uploaded to more than one source, sources can contain near-duplicate images,
+    and one project can be split across several sources. Some held-out sources can therefore be linked to a training source.
+    On those sources the model may have seen the same or very similar images, so the results in section 5 can overstate
+    how V1 does on a completely new survey.</p>
+
+  <h3>Score thresholds</h3>
+  <p>V1's scores stop at 0.834 (section 2). A threshold on the score needs to be chosen for this model and is not transferable from Beta.</p>
+</section>
+
+<section id="labels">
+  <h2>9. Label set</h2>
+  <p>V1 predicts {{ f.labels }} labels. Each label also covers the finer labels in the MERMAID taxonomy that roll up into it,
+    either through the minimum-support rule or because the finer label is a child of it. The list of included labels
+    shows only the labels that occur in the training data.</p>
+  <div class="scroll"><table class="sortable">
+    <thead><tr><th data-sort>Label</th><th data-sort>Top-level category</th><th>Includes</th></tr></thead>
+    <tbody>{% for r in training_labels %}<tr><td>{{ r.label }}</td><td>{{ r.top_level }}</td><td>{{ r.includes }}</td></tr>{% endfor %}</tbody>
+  </table></div>
+</section>
+</main>
+</div>
+
+<footer>MERMAID image classification model V1. Built from the data in <code>pages/v1/data/</code> of the mermaid-classifier repository.</footer>
+
+<script>
+  document.querySelectorAll("table.sortable th[data-sort]").forEach((th) => {
+    th.addEventListener("click", () => {
+      const table = th.closest("table");
+      const body = table.tBodies[0];
+      const i = Array.from(th.parentNode.children).indexOf(th);
+      const numeric = th.dataset.sort === "num";
+      const dir = th.dataset.dir === "asc" ? -1 : 1;
+      th.dataset.dir = dir === 1 ? "asc" : "desc";
+      const key = (row) => {
+        const text = row.children[i].textContent.trim();
+        if (!numeric) return text.toLowerCase();
+        const n = parseFloat(text.replace(/[,%]/g, ""));
+        return Number.isNaN(n) ? -Infinity : n;
+      };
+      Array.from(body.rows)
+        .sort((a, b) => (key(a) > key(b) ? dir : key(a) < key(b) ? -dir : 0))
+        .forEach((row) => body.appendChild(row));
+    });
+  });
+</script>
+</body>
+</html>

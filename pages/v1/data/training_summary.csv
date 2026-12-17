@@ -1,0 +1,12 @@
+key,value
+coralnet_training_sources,1067
+mermaid_training_projects,47
+mermaid_holdout_projects,5
+mermaid_training_points,242793
+coralnet_training_points,4827828
+images,488624
+train_points,4055706
+ref_points,507353
+val_points,507562
+holdout_points,166319
+labels,80

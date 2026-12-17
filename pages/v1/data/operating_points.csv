@@ -1,0 +1,19 @@
+scenario,score,model,tau,coverage,accuracy
+Top-level selective accuracy ≥ 80%,label,v1,0.630000,0.669000,0.800600
+Top-level selective accuracy ≥ 80%,label,beta,,,
+Top-level selective accuracy ≥ 80%,label,beta_at_v1_coverage,0.660000,0.670800,0.602700
+Top-level selective accuracy ≥ 90%,label,v1,0.812000,0.267200,0.901500
+Top-level selective accuracy ≥ 90%,label,beta,,,
+Top-level selective accuracy ≥ 90%,label,beta_at_v1_coverage,0.884000,0.273900,0.695700
+Top-level selective accuracy ≥ 95%,label,v1,0.828000,0.025700,0.953700
+Top-level selective accuracy ≥ 95%,label,beta,,,
+Top-level selective accuracy ≥ 95%,label,beta_at_v1_coverage,0.908000,0.023900,0.561800
+Top-level selective accuracy ≥ 80% (category score),category,v1,0.620000,0.747000,0.802000
+Top-level selective accuracy ≥ 80% (category score),category,beta,0.896000,0.288400,0.800500
+Top-level selective accuracy ≥ 80% (category score),category,beta_at_v1_coverage,0.660000,0.747800,0.632200
+Top-level selective accuracy ≥ 90% (category score),category,v1,0.800000,0.530000,0.901500
+Top-level selective accuracy ≥ 90% (category score),category,beta,0.912000,0.174000,0.910300
+Top-level selective accuracy ≥ 90% (category score),category,beta_at_v1_coverage,0.834000,0.531500,0.689100
+Top-level selective accuracy ≥ 95% (category score),category,v1,0.828000,0.383200,0.953700
+Top-level selective accuracy ≥ 95% (category score),category,beta,0.932000,0.089400,0.955300
+Top-level selective accuracy ≥ 95% (category score),category,beta_at_v1_coverage,0.882000,0.387600,0.748500
