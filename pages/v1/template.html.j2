@@ -172,6 +172,9 @@
     A label below either limit rolls up to its parent in the MERMAID taxonomy, starting with the deepest labels.
     For example, a coral genus with too few examples rolls up to its family, or to Hard coral.
     This rule produces the {{ f.labels }} labels in section 9. The model may therefore suggest a broad category where examples are scarce.</p>
+  <p>The rule counts points before the test sources are set aside. When those sources hold most of a label's points,
+    the label stays in the model with fewer than 500 training points. Euphyllia and Tubastraea are two such labels
+    (see <a href="#training-labels">Points used in training</a>).</p>
 
   <h3>Subsample that spreads points across sources</h3>
   <p>Common labels have far more points than rare ones. Each label is capped at 235,000 points.
@@ -433,12 +436,12 @@
 
 <section id="limitations">
   <h2>8. Limitations</h2>
-  <h3>Ground cover on unseen sources</h3>
-  <p>V1 does much better on corals than on ground cover. On unseen CoralNet sources, its category recall is
+  <h3>Non-coral labels on unseen sources</h3>
+  <p>V1 does much better on corals than on some of the other labels. On unseen CoralNet sources, its category recall is
     {% for r in cn_cat if r.category in ["Bare substrate", "Turf algae", "Crustose coralline algae"] %}{{ r.v1_recall | pct(0) }} for {{ r.category }}{{ ", " if not loop.last else "" }}{% endfor %},
     against {% for r in cn_cat if r.category == "Hard coral" %}{{ r.v1_recall | pct(0) }}{% endfor %} for Hard coral.
     The same categories score much higher on validation points from sources the model trained on.
-    This suggests that sources label ground cover in different ways, and that the model learns each source's habits.</p>
+    This suggests that sources label these categories in different ways, and that the model learns each source's habits.</p>
 
   <h3>Weak labels</h3>
   <p>A larger label set does not mean every label is equally reliable. These are the V1 labels with the lowest F1 on unseen CoralNet sources:</p>
