@@ -296,9 +296,9 @@ def training_labels_chart(tl: pd.DataFrame) -> str:
             orientation="h",
             marker_color=color,
             marker_line={"color": "#ffffff", "width": 1},
-            hovertemplate="%{y}<br>" + name + " %{x:,} points<extra></extra>",
+            hovertemplate=name + " %{x:,} points<extra></extra>",
         )
-    fig.update_layout(barmode="stack", bargap=0.25)
+    fig.update_layout(barmode="stack", bargap=0.25, hovermode="y unified")
     fig.update_xaxes(title="Points used in training (train + reference + validation)", side="top")
     fig.update_yaxes(tickfont={"size": 11}, range=[-0.5, len(tl) - 0.5])
     legend = {"orientation": "h", "x": 0, "y": 0, "yanchor": "top", "traceorder": "normal"}
