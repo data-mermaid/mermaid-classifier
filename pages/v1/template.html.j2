@@ -173,11 +173,6 @@
     For example, a coral genus with too few examples rolls up to its family, or to Hard coral.
     This rule produces the {{ f.labels }} labels in section 9. Where examples are scarce, the model can therefore
     suggest a less specific label, such as a family or a top-level benthic category, in place of a genus.</p>
-  <p>The rule is applied to all the data, before whole sources are set aside for testing (section 4).
-    The chart below shows only the points that remain for training. If the test sources hold many of a label's points,
-    the label is in the model but has fewer than 500 points in the chart:
-    {% for r in under_500 %}{{ r.label }} has {{ "{:,}".format(r.training_points) }} training points
-    and {{ "{:,}".format(r.test_points) }} test points{{ ", and " if not loop.last else "." }}{% endfor %}</p>
 
   <h3>Subsample that spreads points across sources</h3>
   <p>Common labels have far more points than rare ones. Each label is capped at 235,000 points.
@@ -193,6 +188,12 @@
       and that label has the same name, so the name shows in both columns.
       <span class="key v1"></span>CoralNet <span class="key beta"></span>MERMAID.</figcaption>
   </figure>
+  <p><strong>Why some labels have fewer than 500 points.</strong>
+    The minimum-support rule is applied to all the data, before whole sources are set aside for testing (section 4).
+    This chart shows only the points that remain for training. If the test sources hold many of a label's points,
+    the label is in the model but has fewer than 500 points in the chart:
+    {% for r in under_500 %}{{ r.label }} has {{ "{:,}".format(r.training_points) }} training points
+    and {{ "{:,}".format(r.test_points) }} test points{{ ", and " if not loop.last else "." }}{% endfor %}</p>
   <details>
     <summary>Table: training points per label</summary>
     <div class="scroll"><table class="sortable">
