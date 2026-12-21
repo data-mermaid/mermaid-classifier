@@ -472,6 +472,20 @@ def main() -> None:
     cn_labels = per_label[per_label.site == "coralnet"]
     label_order = cn_labels.sort_values(["top_level", "label"]).label.tolist()
     weak = cn_labels.sort_values("v1_f1").head(10)
+    test_points = cn_labels.set_index("label").points
+    under_500 = tl[tl.training_points < 500].assign(test_points=lambda d: d.label.map(test_points))
+    top_of = cn_labels.set_index("label").top_level
+    hc = conf_label[
+        (conf_label.site == "coralnet") & (conf_label.model == "v1") & (conf_label.true == "Hard coral")
+    ]
+    hc_top = hc.predicted.map(top_of)
+    assert hc_top.notna().all(), "confusion_label predicts a label missing from per_label"
+    hc_label = cn_labels.set_index("label").loc["Hard coral"]
+    hard_coral = {
+        "to_genus": pct(hc[(hc.predicted != "Hard coral") & (hc_top == "Hard coral")].share.sum(), 0),
+        "label_f1": pct(hc_label.v1_f1, 0),
+        "category_f1": pct(cn_cat.set_index("category").loc["Hard coral", "v1_f1"], 0),
+    }
 
     charts = {
         "category_f1": category_f1_chart(cn_cat, "category-f1"),
@@ -503,6 +517,8 @@ def main() -> None:
         mr_single_project=mr_cat[mr_cat.groups == 1].category.tolist(),
         labels=cn_labels.sort_values(["top_level", "label"]).to_dict("records"),
         weak=weak.to_dict("records"),
+        under_500=under_500.to_dict("records"),
+        hard_coral=hard_coral,
         hold_src=hold_src.to_dict("records"),
         train_src=train_src.to_dict("records"),
         unlisted=int((~train_src.in_public_listing.astype(bool)).sum()),

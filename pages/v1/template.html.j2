@@ -107,20 +107,20 @@
 <section id="context">
   <h2>1. Context</h2>
   <p>V1 is the point classifier that suggests a benthic label for each annotation point in MERMAID image classification.
-    It replaces the Beta model. The <a href="{{ launch_url }}">launch page</a> summarises the results for MERMAID users.
+    It replaces the Beta model. The <a href="{{ launch_url }}">documentation</a> summarises the results for MERMAID users.
     This page gives the detail behind that summary: how the model is built, what data trained it, how it was tested,
-    and the results per category, per label and per source.</p>
+    and the results per top-level benthic category, per label and per source.</p>
   <p>All results compare V1 with Beta on the same held-out points.
     The <a href="{{ beta_url }}">Beta results page</a> describes Beta's own evaluation.</p>
 
   <div class="tiles">
-    <div class="tile"><div class="label">Correct benthic category, unseen CoralNet sources</div>
+    <div class="tile"><div class="label">Correct top-level benthic category, unseen CoralNet sources</div>
       <div class="value">{{ f.cn_top_v1 }}</div>
       <div class="sub">Beta {{ f.cn_top_beta }}; difference +{{ f.cn_top_diff }} points (95% CI {{ f.cn_top_ci }})</div></div>
-    <div class="tile"><div class="label">Exact label, labels both models can name</div>
+    <div class="tile"><div class="label">Correct exact label, on the {{ f.cn_shared_labels }} labels that Beta also has</div>
       <div class="value">{{ f.cn_shared_v1 }}</div>
-      <div class="sub">Beta {{ f.cn_shared_beta }}; {{ f.cn_shared_labels }} shared labels</div></div>
-    <div class="tile"><div class="label">Mean percent-cover error per category</div>
+      <div class="sub">Beta {{ f.cn_shared_beta }}; points with a V1-only label are left out (<a href="#counting">section 4</a>)</div></div>
+    <div class="tile"><div class="label">Mean percent-cover error per top-level benthic category</div>
       <div class="value">{{ f.cn_cover_v1 }} pts</div>
       <div class="sub">Beta {{ f.cn_cover_beta }} pts</div></div>
   </div>
@@ -168,13 +168,16 @@
     and points that sit at the same location with conflicting labels, are left out.</p>
 
   <h3>Minimum-support rollup</h3>
-  <p>A label stays in the model only if it has at least 500 points from at least 10 sources.
+  <p>A label stays in the model only if all the annotated data holds at least 500 points for it, from at least 10 sources.
     A label below either limit rolls up to its parent in the MERMAID taxonomy, starting with the deepest labels.
     For example, a coral genus with too few examples rolls up to its family, or to Hard coral.
-    This rule produces the {{ f.labels }} labels in section 9. The model may therefore suggest a broad category where examples are scarce.</p>
-  <p>The rule counts points before the test sources are set aside. When those sources hold most of a label's points,
-    the label stays in the model with fewer than 500 training points. Euphyllia and Tubastraea are two such labels
-    (see <a href="#training-labels">Points used in training</a>).</p>
+    This rule produces the {{ f.labels }} labels in section 9. Where examples are scarce, the model can therefore
+    suggest a less specific label, such as a family or a top-level benthic category, in place of a genus.</p>
+  <p>The rule is applied to all the data, before whole sources are set aside for testing (section 4).
+    The chart below shows only the points that remain for training. If the test sources hold many of a label's points,
+    the label is in the model but has fewer than 500 points in the chart:
+    {% for r in under_500 %}{{ r.label }} has {{ "{:,}".format(r.training_points) }} training points
+    and {{ "{:,}".format(r.test_points) }} test points{{ ", and " if not loop.last else "." }}{% endfor %}</p>
 
   <h3>Subsample that spreads points across sources</h3>
   <p>Common labels have far more points than rare ones. Each label is capped at 235,000 points.
@@ -185,13 +188,15 @@
     The validation set controls early stopping. The reference set fits the calibration.</p>
   <figure>
     {{ charts.training_labels | safe }}
-    <figcaption>Points per label after the subsample, grouped by top-level category.
+    <figcaption>Training points per label after the subsample. The left column gives each label's top-level benthic category.
+      Crustose coralline algae and Cyanobacteria are top-level benthic categories with only one V1 label each,
+      and that label has the same name, so the name shows in both columns.
       <span class="key v1"></span>CoralNet <span class="key beta"></span>MERMAID.</figcaption>
   </figure>
   <details>
     <summary>Table: training points per label</summary>
     <div class="scroll"><table class="sortable">
-      <thead><tr><th data-sort>Label</th><th data-sort>Top-level category</th><th class="num" data-sort="num">Available</th>
+      <thead><tr><th data-sort>Label</th><th data-sort>Top-level benthic category</th><th class="num" data-sort="num">Available</th>
         <th class="num" data-sort="num">Used</th><th class="num" data-sort="num">CoralNet</th><th class="num" data-sort="num">MERMAID</th>
         <th class="num" data-sort="num">CoralNet sources</th><th class="num" data-sort="num">MERMAID projects</th></tr></thead>
       <tbody>{% for r in training_labels %}<tr><td>{{ r.label }}</td><td>{{ r.top_level }}</td>
@@ -240,11 +245,15 @@
     is weighted by the number of available test points for its label divided by the number kept.
     All accuracies, F1 scores and cover errors on this page use these weights.</p>
 
-  <h3>Three ways to count a correct answer</h3>
+  <h3 id="counting">Three ways to count a correct answer</h3>
+  <p>V1 and Beta have different label sets, so the page counts a correct answer in three ways.
+    In the rest of the page, "category" is short for top-level benthic category.</p>
   <ul>
-    <li><strong>Category</strong>: the predicted label and the true label roll up to the same top-level category,
-      for example Hard coral or Macroalgae. This compares the models fairly, because Beta and V1 have different label sets.</li>
-    <li><strong>Shared labels</strong>: exact label match, counted only on points whose true label Beta can also predict.</li>
+    <li><strong>Category</strong>: the predicted label and the true label roll up to the same top-level benthic category,
+      for example Hard coral or Macroalgae. Both models predict every category, so this is the fairest comparison.</li>
+    <li><strong>Shared labels</strong>: the predicted label must match the true label exactly. Beta can never name a label
+      that only V1 has, so points with such a true label are left out. This keeps the {{ f.cn_shared_labels }} labels
+      that both models have, and compares exact labels on equal terms.</li>
     <li><strong>V1 labels</strong>: exact label match over all {{ f.labels }} V1 labels. Beta scores zero on labels it does not have.</li>
   </ul>
   <p>Beta's predictions are mapped to V1's labels through the MERMAID taxonomy. A Beta label that is finer than V1's rolls up to the V1 label.</p>
@@ -257,7 +266,7 @@
 
 <section id="coralnet-results">
   <h2>5. Results on unseen CoralNet sources</h2>
-  <p>On {{ f.cn_points }} points from {{ f.cn_sources }} unseen sources, V1 gives the correct category for {{ f.cn_top_v1 }} of points,
+  <p>On {{ f.cn_points }} points from {{ f.cn_sources }} unseen sources, V1 gives the correct top-level benthic category for {{ f.cn_top_v1 }} of points,
     and Beta for {{ f.cn_top_beta }}. V1 does better on {{ f.cn_wins_v1 }} sources, Beta on {{ f.cn_wins_beta }}, and {{ f.cn_ties }} are tied.</p>
   <table>
     <thead><tr><th>Measure</th><th class="num">Labels</th><th class="num">Points</th><th class="num">Beta</th><th class="num">V1</th>
@@ -277,7 +286,7 @@
   <h3>Per category</h3>
   <figure>
     {{ charts.category_f1 | safe }}
-    <figcaption>F1 per top-level category. <span class="key v1"></span>V1 <span class="key beta"></span>Beta.</figcaption>
+    <figcaption>F1 per top-level benthic category. <span class="key v1"></span>V1 <span class="key beta"></span>Beta.</figcaption>
   </figure>
   <table class="sortable">
     <thead><tr><th data-sort>Category</th><th class="num" data-sort="num">Points</th>
@@ -310,11 +319,16 @@
 
   <h3>Per label</h3>
   <p>The chart shows V1's F1 for each of its labels. Beta appears only for labels it can predict.
-    Labels with few test points from few sources give noisy numbers: check the point count in the table before reading much into a single label.</p>
+    Labels with few test points from few sources give noisy numbers: check the point count in the table before reading much into a single label.
+    A label usually scores lower than its category, because the label must match exactly. The Hard coral label shows this most clearly.
+    It is the label for points that the annotator identified only as hard coral. For {{ hard_coral.to_genus }} of these points,
+    V1 suggests a more specific coral label, such as Acropora. That is a wrong label but a correct category,
+    so the Hard coral label has an F1 of {{ hard_coral.label_f1 }}, while the Hard coral category has {{ hard_coral.category_f1 }}.</p>
   <figure>
     {{ charts.label_f1 | safe }}
-    <figcaption>F1 per label on unseen CoralNet sources, grouped by top-level category.
-      <span class="key v1"></span>V1 <span class="key beta"></span>Beta.</figcaption>
+    <figcaption>F1 per label on unseen CoralNet sources. The left column gives each label's category.
+      Crustose coralline algae and Cyanobacteria are categories with only one V1 label each, with the same name,
+      so the name shows in both columns. <span class="key v1"></span>V1 <span class="key beta"></span>Beta.</figcaption>
   </figure>
   <details>
     <summary>Table: precision, recall and F1 per label</summary>
@@ -332,7 +346,7 @@
   <figure>
     <div class="scroll-x">{{ charts.confusion_label | safe }}</div>
     <figcaption>Scroll sideways to see all columns. Each row shows how the points of one true label are predicted, as a percentage of that row.
-      Labels are grouped by top-level category. For Beta, "No V1 equivalent" collects predictions of Beta labels that have no V1 label.</figcaption>
+      Labels are grouped by top-level benthic category. For Beta, "No V1 equivalent" collects predictions of Beta labels that have no V1 label.</figcaption>
   </figure>
 
   <h3>Per source</h3>
@@ -359,28 +373,36 @@
   <h2>6. Confidence scores</h2>
   <h3>Calibration</h3>
   <p>A well-calibrated model is right about 70% of the time when its score is 0.7.
-    At the category level, the average gap between V1's score and its observed accuracy is {{ f.ece_v1 }} percentage points.
+    The model gives a score to every label, and this section reads those scores at two levels, as section 4 counts correct answers.
+    The <strong>label score</strong> is the score of the suggested label, and it is correct when that label matches the true label exactly.
+    The <strong>category score</strong> adds up the scores of all labels in the suggested category, and it is correct when the
+    category matches. For example, a point that gets 0.4 for Acropora and 0.3 for Porites has a label score of 0.4 for Acropora,
+    and a category score of at least 0.7 for Hard coral.</p>
+  <p>At the category level, the average gap between V1's score and its observed accuracy is {{ f.ece_v1 }} percentage points.
     For Beta the gap is {{ f.ece_beta }} points. Beta's scores are higher than its accuracy justifies.
     Both gaps are expected calibration errors over 15 score bins.</p>
   <figure>
     {{ charts.reliability_top | safe }}
-    <figcaption>Stated confidence against observed accuracy, category level. Points on the dotted line are perfectly calibrated.
-      <span class="key v1"></span>V1 <span class="key beta"></span>Beta.</figcaption>
+    <figcaption>Category level: the category score against the share of points with the correct category.
+      Points on the dotted line are perfectly calibrated. <span class="key v1"></span>V1 <span class="key beta"></span>Beta.</figcaption>
   </figure>
   <figure>
     {{ charts.reliability_fine | safe }}
-    <figcaption>The same comparison at the label level, each model in its own label set.</figcaption>
+    <figcaption>Label level: the label score against the share of points with the exact label.
+      Each model is scored in its own label set: {{ f.labels }} labels for V1, 51 for Beta.</figcaption>
   </figure>
 
   <h3>Accuracy against the share of points kept</h3>
   <p>If you keep only the points with the highest scores, accuracy on the kept points goes up.
-    The category score adds up the scores of all labels in a category, and it ranks points better than the label score.
+    Either score can rank the points. Here accuracy is always counted at the category level,
+    and the category score ranks points better than the label score.
     To reach 90% category accuracy, V1 keeps {{ f.keep90_v1 }} of points and Beta keeps {{ f.keep90_beta }}.
     If Beta keeps the same share as V1, its accuracy on those points is {{ f.keep90_beta_at_v1 }}.
     These are results from the test set. MERMAID Collect does not use these thresholds, and every point still needs review.</p>
   <figure>
     {{ charts.coverage | safe }}
-    <figcaption>Category accuracy of the kept points against the share of points kept. The dotted line marks 90%.</figcaption>
+    <figcaption>Category accuracy of the kept points against the share of points kept. All four lines measure category accuracy.
+      Solid lines rank the points by category score, and dashed lines rank them by label score. The dotted line marks 90%.</figcaption>
   </figure>
   <table>
     <thead><tr><th>Target</th><th>Score</th><th>Model</th><th class="num">Threshold</th><th class="num">Points kept</th><th class="num">Category accuracy</th></tr></thead>
@@ -400,7 +422,7 @@
     and {{ mr_single_project | join(", ") }} comes from a single project{% endif %}.
     Read the numbers below as a description of these {{ f.mr_projects }} projects, not as evidence of how either model
     does on MERMAID surveys in general. The intervals resample only {{ f.mr_projects }} projects, so they understate the real uncertainty.</p>
-  <p>On these projects Beta is ahead. Beta gives the correct category for {{ f.mr_top_beta }} of points and V1 for {{ f.mr_top_v1 }}
+  <p>On these projects Beta is ahead. Beta gives the correct top-level benthic category for {{ f.mr_top_beta }} of points and V1 for {{ f.mr_top_v1 }}
     (95% CI on the difference {{ f.mr_top_ci }} points), and Beta does better on {{ f.mr_wins_beta }} of the {{ f.mr_projects }} projects.
     The test set cannot show whether V1 or Beta is better on MERMAID images. It does not support a claim that V1 is more accurate there.</p>
   <table>
@@ -444,7 +466,10 @@
     This suggests that sources label these categories in different ways, and that the model learns each source's habits.</p>
 
   <h3>Weak labels</h3>
-  <p>A larger label set does not mean every label is equally reliable. These are the V1 labels with the lowest F1 on unseen CoralNet sources:</p>
+  <p>A larger label set does not mean every label is equally reliable. The table lists the V1 labels, not categories,
+    with the lowest F1 on unseen CoralNet sources. The Hard coral label is on the list for the reason given in section 5:
+    V1 often suggests a more specific coral for points annotated only as hard coral. At the category level, Hard coral
+    has an F1 of {{ hard_coral.category_f1 }}, the highest of any category.</p>
   <table>
     <thead><tr><th>Label</th><th>Category</th><th class="num">Test points</th><th class="num">Precision</th><th class="num">Recall</th><th class="num">F1</th></tr></thead>
     <tbody>{% for r in weak %}<tr><td>{{ r.label }}</td><td>{{ r.top_level }}</td><td class="num">{{ "{:,}".format(r.points) }}</td>
@@ -470,9 +495,11 @@
   <h2>9. Label set</h2>
   <p>V1 predicts {{ f.labels }} labels. Each label also covers the finer labels in the MERMAID taxonomy that roll up into it,
     either through the minimum-support rule or because the finer label is a child of it. The list of included labels
-    shows only the labels that occur in the training data.</p>
+    shows only the labels that occur in the training data. Some labels, such as Hard coral and Crustose coralline algae,
+    have the same name as their top-level benthic category. Such a label stands for points identified only to that level,
+    and for finer labels that rolled up into it.</p>
   <div class="scroll"><table class="sortable">
-    <thead><tr><th data-sort>Label</th><th data-sort>Top-level category</th><th>Includes</th></tr></thead>
+    <thead><tr><th data-sort>Label</th><th data-sort>Top-level benthic category</th><th>Includes</th></tr></thead>
     <tbody>{% for r in training_labels %}<tr><td>{{ r.label }}</td><td>{{ r.top_level }}</td><td>{{ r.includes }}</td></tr>{% endfor %}</tbody>
   </table></div>
 </section>
